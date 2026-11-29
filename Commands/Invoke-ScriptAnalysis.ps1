@@ -93,7 +93,7 @@ function Invoke-ScriptAnalysis
   <summary><span><strong>$title</strong><small>$id · $category</small></span><span class="finding-severity $severity">$severity</span></summary>
   <div class="nsg-item-body">
     <p>$description</p>
-    <p class="nsg-meta">Confidence: $confidence · Risk score contribution: $contribution</p>
+    <p class="nsg-meta">Confidence: $confidence</p>
     $related
     <div class="finding-recommendation"><strong>Recommendation</strong><p>$recommendation</p></div>
   </div>
