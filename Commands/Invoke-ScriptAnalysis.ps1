@@ -1,87 +1,209 @@
-
 function Invoke-ScriptAnalysis
 {
-    [CmdletBinding(SupportsShouldProcess=$true, 
-                  ConfirmImpact='Medium')]
+    [CmdletBinding(SupportsShouldProcess=$true,
+                   ConfirmImpact='Medium')]
     [Alias()]
     [OutputType([String])]
     Param
     (
        $Text
     )
-
-    Begin
-    {
-    }
+    Begin { }
     Process
     {
         if ($pscmdlet.ShouldProcess("script $($Text | select-object -First 5)"))
         {
-            Import-Module Az.Accounts 
+            Import-Module Az.Accounts
             connect-AzAccount -Subscription "094200e5-c0b6-4890-aeec-5a21a93a690e" -Identity | Out-Null
             $KeyVaultName="NoShellGames-KV"
             $apiKey=Get-AzKeyVaultSecret -VaultName $KeyVaultName -Name "NoShellGamesAPIKey" -AsPlainText
             $apiUrl = "https://noshellgames.azure-api.net/noshellgames/Analyze-Script?subscription-key=$apiKey"
             $apiResponse = Invoke-RestMethod -Uri $apiUrl -Body $Text -Method POST
-            #$HTMLTemplate=Get-Content $(Join-Path -Path "/usr/local/share/powershell/Modules/NoShellGames-Web/Web" -ChildPath "index.html") -Raw
-            #$HTMLResults=[System.Text.StringBuilder]::new()
-            $HTMLTemplate=@"
-             <div class="result-header">
-            <div>
-                <p class="result-label">Risk Score</p>
-                <h2 id="riskScore" class="risk-score"><RiskScore></h2>
-            </div>
-            <div class="risk-badge <RiskLevel>" id="riskLevel"><RiskLevel></div>
-        </div>
-        <Recommendation>
-        <AssessmentStats>
-        <Findings>
-    </div>
-    </div><div id="resultCard" class="result-card"> 
-         <p class="info-note"> Free checks are limited. Need higher limits, report export or API access?</p>
-         <a class="early-access-link" href="https://mailchi.mp/bccc5d23d447/nsg-earlyaccess" target="_blank" rel="noopener noreferrer">
-               Request Early Access
-          </a>
-"@
-            if($apiResponse){
-                $htmlResponse=$HTMLTemplate.Replace('<RiskScore>',$apiResponse.scoring.score)
-                $htmlResponse=$htmlResponse.Replace('<RiskLevel>',$apiResponse.scoring.risk)
-                if($apiResponse.assessment){
-                    $AssessmentStats=@"
-                    <div class="result-stats">
-
-"@
-                    foreach($s in @(
-                                        @{ Name = 'Findings'; Value = $apiResponse.assessment.uniqueFindingCount },
-                                        @{ Name = 'Behaviors'; Value = $apiResponse.assessment.behaviorCount },
-                                        @{ Name = 'Capabilities'; Value = $apiResponse.assessment.capabilityCount }
-                                    )){
-                          $AssessmentStats+=$("<div class=`"result-stat`"><strong>$($s.Value)</strong><span>$($s.Name)</span></div>")
-                    }
-                $AssessmentStats+="</div>"
-                }
-                if($apiResponse.findings){
-                    $Findings=@"
-                    <div class="result-section">
-            <h3>Security Findings</h3>
-            <ul id="findingsList" class="findings-list">          
-"@
-                    foreach($f in $apiResponse.findings){
-                        $Findings+="<li>"+$($f.description)+"</li>"
-                    }
-                    $TopFindings+="</ul></div>"
-                    $htmlResponse=$htmlResponse.Replace('<Findings>',$Findings)
-                }
-               $htmlResponse=$htmlResponse.Replace('<AssessmentStats>',$AssessmentStats)
-              #  $htmlResponse=$htmlResponse.Replace('<Recommendation>',$apiResponse.recommendation)
+            if (-not $apiResponse) {
+                return '<p class="result-muted">The analyzer did not return a result.</p>'
             }
 
-        
+    # Every assessment-supplied value must be encoded before insertion into HTML.
+    $h = { param($value) [System.Net.WebUtility]::HtmlEncode([string]$value) }
+    $risk = ([string]$apiResponse.assessment.risk).ToLowerInvariant()
+    if ($risk -notin @('low', 'medium', 'high', 'critical', 'unknown')) { $risk = 'unknown' }
+    $score = & $h $apiResponse.scoring.score
 
-          return $htmlResponse
+    # The public assessment includes complete findings, but only the behaviors
+    # and capabilities referenced by finding evidence. Do not invent missing items.
+    $behaviorItems = [System.Collections.Generic.List[object]]::new()
+    $capabilityItems = [System.Collections.Generic.List[object]]::new()
+    $seenBehaviors = @{}
+    $seenCapabilities = @{}
+
+    foreach ($finding in @($apiResponse.findings)) {
+        if ($null -eq $finding) { continue }
+        $e = $finding.evidence
+        if ($null -eq $e -or $e.kind -ne 'behavior') { continue }
+
+        $behaviorId = [string]$e.behaviorId
+        if ($behaviorId -and -not $seenBehaviors.ContainsKey($behaviorId)) {
+            $seenBehaviors[$behaviorId] = $true
+            $behaviorItems.Add([pscustomobject]@{
+                id = $behaviorId
+                name = [string]$e.behavior
+                findingId = [string]$finding.id
+                evidence = $e
+            })
+        }
+
+        foreach ($role in @('source', 'sink')) {
+            $c = $e.$role
+            if ($null -eq $c) { continue }
+            $capabilityId = [string]$c.capabilityId
+            if ($capabilityId -and -not $seenCapabilities.ContainsKey($capabilityId)) {
+                $seenCapabilities[$capabilityId] = $true
+                $capabilityItems.Add([pscustomobject]@{
+                    id = $capabilityId
+                    name = [string]$c.capability
+                    role = $role
+                    operationId = [string]$c.operationId
+                    findingId = [string]$finding.id
+                })
+            }
         }
     }
-    End
-    {
+
+    $findingCards = [System.Collections.Generic.List[string]]::new()
+    foreach ($finding in @($apiResponse.findings)) {
+        if ($null -eq $finding) { continue }
+        $id = & $h $finding.id
+        $title = & $h $finding.title
+        if (-not $title) { $title = & $h $finding.finding }
+        $description = & $h $finding.description
+        $recommendation = & $h $finding.recommendation
+        $category = & $h $finding.category
+        $confidence = & $h $finding.confidence
+        $severity = ([string]$finding.severity).ToLowerInvariant()
+        if ($severity -notin @('low','medium','high','critical','unknown')) { $severity = 'unknown' }
+        $scorePart = @($apiResponse.scoring.components | Where-Object { $_.findingId -eq $finding.id } | Select-Object -First 1)
+        $contribution = if ($scorePart.Count) { & $h $scorePart[0].contribution } else { 'Not specified' }
+        $related = ''
+        if ($finding.evidence -and $finding.evidence.behaviorId) {
+            $behaviorRef = & $h $finding.evidence.behaviorId
+            $related = "<p class='nsg-meta'>Related behavior: $behaviorRef</p>"
+        }
+        $findingCard = @"
+<details class="nsg-item">
+  <summary><span><strong>$title</strong><small>$id · $category</small></span><span class="finding-severity $severity">$severity</span></summary>
+  <div class="nsg-item-body">
+    <p>$description</p>
+    <p class="nsg-meta">Confidence: $confidence · Risk score contribution: $contribution</p>
+    $related
+    <div class="finding-recommendation"><strong>Recommendation</strong><p>$recommendation</p></div>
+  </div>
+</details>
+"@
+        $findingCards.Add($findingCard)
     }
+    if ($findingCards.Count -eq 0) {
+        $findingCards.Add('<p class="result-muted">No security findings were reported for this assessment.</p>')
+    }
+
+    $behaviorCards = [System.Collections.Generic.List[string]]::new()
+    foreach ($item in $behaviorItems) {
+        $id = & $h $item.id
+        $name = & $h $item.name
+        $linked = & $h $item.findingId
+        $e = $item.evidence
+        $source = & $h $e.source.capability
+        $sink = & $h $e.sink.capability
+        $nodes = & $h ($e.path.nodes -join ' → ')
+        $flows = & $h ($e.path.flowKinds -join ' → ')
+        $behaviorCard = @"
+<details class="nsg-item">
+  <summary><span><strong>$name</strong><small>$id · Finding $linked</small></span></summary>
+  <div class="nsg-item-body">
+    <p><strong>Source:</strong> $source</p>
+    <p><strong>Sink:</strong> $sink</p>
+    <p class="nsg-meta"><strong>Evidence path:</strong> $nodes</p>
+    <p class="nsg-meta"><strong>Flow types:</strong> $flows</p>
+  </div>
+</details>
+"@
+        $behaviorCards.Add($behaviorCard)
+    }
+    if ($behaviorCards.Count -eq 0) {
+        $behaviorCards.Add('<p class="result-muted">This response contains no individually identifiable behavior evidence.</p>')
+    }
+
+    $capabilityCards = [System.Collections.Generic.List[string]]::new()
+    foreach ($item in $capabilityItems) {
+        $id = & $h $item.id
+        $name = & $h $item.name
+        $role = & $h $item.role
+        $operationId = & $h $item.operationId
+        $linked = & $h $item.findingId
+        $capabilityCard = @"
+<details class="nsg-item">
+  <summary><span><strong>$name</strong><small>$id · $role</small></span></summary>
+  <div class="nsg-item-body">
+    <p>Operation: <code>$operationId</code></p>
+    <p>Role in evidence: $role</p>
+    <p class="nsg-meta">Referenced by finding: $linked</p>
+    <p class="result-muted">A capability describes what the script can do; it is not automatically a security finding.</p>
+  </div>
+</details>
+"@
+        $capabilityCards.Add($capabilityCard)
+    }
+    if ($capabilityCards.Count -eq 0) {
+        $capabilityCards.Add('<p class="result-muted">This response contains no individually identifiable capability evidence.</p>')
+    }
+
+    $findingCount = [int]$apiResponse.assessment.uniqueFindingCount
+    $behaviorCount = [int]$apiResponse.assessment.behaviorCount
+    $capabilityCount = [int]$apiResponse.assessment.capabilityCount
+    $missingBehaviors = [Math]::Max(0, $behaviorCount - $behaviorItems.Count)
+    $missingCapabilities = [Math]::Max(0, $capabilityCount - $capabilityItems.Count)
+    $behaviorNote = if ($missingBehaviors) {
+        $label = if ($missingBehaviors -eq 1) { 'behavior is' } else { 'behaviors are' }
+        "<p class='result-muted'>$missingBehaviors additional $label counted but not individually described in this response.</p>"
+    } else { '' }
+    $capabilityNote = if ($missingCapabilities) {
+        $label = if ($missingCapabilities -eq 1) { 'capability is' } else { 'capabilities are' }
+        "<p class='result-muted'>$missingCapabilities additional $label counted but not individually described in this response.</p>"
+    } else { '' }
+
+    $findingMarkup = $findingCards -join "`n"
+    $behaviorMarkup = $behaviorCards -join "`n"
+    $capabilityMarkup = $capabilityCards -join "`n"
+
+    return @"
+<div class="result-header">
+  <div><p class="result-label">Risk Score</p><h2 id="riskScore" class="risk-score">$score</h2></div>
+  <div class="risk-badge $risk" id="riskLevel">$risk</div>
+</div>
+<div class="result-stats" aria-label="Assessment categories">
+  <button type="button" class="result-stat nsg-metric is-active" data-nsg-view="findings" aria-expanded="true" aria-controls="nsg-panel-findings" title="Security-relevant conclusions supported by evidence; findings contribute to risk scoring."><strong>$findingCount</strong><span>Findings ⓘ</span></button>
+  <button type="button" class="result-stat nsg-metric" data-nsg-view="behaviors" aria-expanded="false" aria-controls="nsg-panel-behaviors" title="Meaningful relationships between operations, such as remote content flowing into dynamic execution."><strong>$behaviorCount</strong><span>Behaviors ⓘ</span></button>
+  <button type="button" class="result-stat nsg-metric" data-nsg-view="capabilities" aria-expanded="false" aria-controls="nsg-panel-capabilities" title="Actions the script can perform; not necessarily security issues."><strong>$capabilityCount</strong><span>Capabilities ⓘ</span></button>
+</div>
+<div class="nsg-explorer">
+  <section id="nsg-panel-findings" class="nsg-panel" data-nsg-panel="findings">
+    <h3>Security findings</h3><p class="result-muted">Why the Engine considered this assessment security-relevant.</p>
+    $findingMarkup
+  </section>
+  <section id="nsg-panel-behaviors" class="nsg-panel" data-nsg-panel="behaviors" hidden>
+    <h3>Detected behaviors</h3><p class="result-muted">Relationships identifiable from finding evidence in this assessment.</p>
+    $behaviorMarkup
+    $behaviorNote
+  </section>
+  <section id="nsg-panel-capabilities" class="nsg-panel" data-nsg-panel="capabilities" hidden>
+    <h3>Detected capabilities</h3><p class="result-muted">Operations identifiable from finding evidence in this assessment.</p>
+    $capabilityMarkup
+    $capabilityNote
+  </section>
+</div>
+<p class="info-note">Free checks are limited. Need higher limits, report export or API access?</p>
+<a class="early-access-link" href="https://mailchi.mp/bccc5d23d447/nsg-earlyaccess" target="_blank" rel="noopener noreferrer">Request Early Access</a>
+"@
+        }
+    }
+    End { }
 }
