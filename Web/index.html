@@ -207,6 +207,21 @@ document.getElementById("search-form").addEventListener("submit", async function
         loading.classList.add("hidden");
     }
 });
+const resultCard = document.getElementById('resultCard');
+resultCard.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-nsg-view]');
+    if (!button || !resultCard.contains(button)) return;
+
+    const view = button.dataset.nsgView;
+    resultCard.querySelectorAll('button[data-nsg-view]').forEach((metric) => {
+        const selected = metric === button;
+        metric.classList.toggle('is-active', selected);
+        metric.setAttribute('aria-expanded', String(selected));
+    });
+    resultCard.querySelectorAll('[data-nsg-panel]').forEach((panel) => {
+        panel.hidden = panel.dataset.nsgPanel !== view;
+    });
+});
 </script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-15LQZ0YMQ6"></script>
