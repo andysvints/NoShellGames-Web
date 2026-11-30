@@ -116,7 +116,7 @@ function Invoke-ScriptAnalysis
         $nodes = & $h ($e.path.nodes -join ' → ')
         $flows = & $h ($e.path.flowKinds -join ' → ')
         $behaviorCard = @"
-<details class="nsg-item">
+<details class="nsg-item" data-nsg-behavior-id="$id">
   <summary><span><strong>$name</strong><small>$id · Finding $linked</small></span></summary>
   <div class="nsg-item-body">
     <p><strong>Source:</strong> $source</p>
