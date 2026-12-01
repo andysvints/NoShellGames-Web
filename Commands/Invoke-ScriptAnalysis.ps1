@@ -188,6 +188,37 @@ function Invoke-ScriptAnalysis
     $behaviorMarkup = $behaviorCards -join "`n"
     $capabilityMarkup = $capabilityCards -join "`n"
 
+    # Analysis coverage summary
+    $coverageStatus = ([string]$apiResponse.coverage.status).ToLowerInvariant()
+    
+    if ($coverageStatus -notin @('complete', 'partial', 'limited')) {
+        $coverageStatus = 'unknown'
+    }
+    
+    $coverageLabel = switch ($coverageStatus) {
+        'complete' { 'Complete' }
+        'partial'  { 'Partial' }
+        'limited'  { 'Limited' }
+        default    { 'Unknown' }
+    }
+    
+    # Reuse existing CSS: green for complete, amber otherwise.
+    $coverageClass = if ($coverageStatus -eq 'complete') {
+        ''
+    } else {
+        'partial'
+    }
+    
+    $limitationCount = $apiResponse.coverage.limitationCount
+    
+    $limitationText = if ($null -eq $limitationCount) {
+        'Limitations not reported'
+    } elseif ([int]$limitationCount -eq 1) {
+        '1 limitation'
+    } else {
+        "$([int]$limitationCount) limitations"
+    }
+    
     return @"
 <div class="result-header">
   <div><p class="result-label">Risk Score</p><h2 id="riskScore" class="risk-score">$score</h2></div>
