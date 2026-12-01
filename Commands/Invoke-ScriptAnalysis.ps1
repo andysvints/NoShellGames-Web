@@ -133,8 +133,8 @@ function Invoke-ScriptAnalysis
 <details class="nsg-item" data-nsg-behavior-id="$id">
   <summary><span><strong>$name</strong><small>$id · Finding $linked</small></span></summary>
   <div class="nsg-item-body">
-    <p><strong>Source:</strong> $source</p>
-    <p><strong>Sink:</strong> $sink</p>
+    <p><strong>Source:</strong> $sourceDisplay</p>
+    <p><strong>Sink:</strong> $sinkDisplay</p>
     <p class="nsg-meta"><strong>Evidence path:</strong> $nodes</p>
     <p class="nsg-meta"><strong>Flow types:</strong> $flows</p>
   </div>
