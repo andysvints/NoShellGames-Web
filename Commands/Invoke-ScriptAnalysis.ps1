@@ -140,7 +140,7 @@ function Invoke-ScriptAnalysis
         $operationId = & $h $item.operationId
         $linked = & $h $item.findingId
         $capabilityCard = @"
-<details class="nsg-item">
+<details class="nsg-item" data-nsg-capability-id="$id">
   <summary><span><strong>$name</strong><small>$id · $role</small></span></summary>
   <div class="nsg-item-body">
     <p>Operation: <code>$operationId</code></p>
