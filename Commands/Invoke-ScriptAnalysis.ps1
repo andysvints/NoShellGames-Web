@@ -89,7 +89,7 @@ function Invoke-ScriptAnalysis
             $related = "<p class='nsg-meta'>Related behavior: <a href='#nsg-panel-behaviors' data-nsg-behavior-target='$behaviorRef'>$behaviorRef</a></p>"
         }
         $findingCard = @"
-<details class="nsg-item">
+<details class="nsg-item" data-nsg-finding-id="$id">
   <summary><span><strong>$title</strong><small>$id · $category</small></span><span class="finding-severity $severity">$severity</span></summary>
   <div class="nsg-item-body">
     <p>$description</p>
