@@ -247,6 +247,44 @@ resultCard.addEventListener('click', (event) => {
 
         return;
     }
+    // Navigate from a behavior to its source or sink capability.
+     const capabilityLink = event.target.closest(
+         'a[data-nsg-capability-target]'
+     );
+     
+     if (capabilityLink && resultCard.contains(capabilityLink)) {
+         event.preventDefault();
+     
+         const targetId = capabilityLink.dataset.nsgCapabilityTarget;
+     
+         const target = Array.from(
+             resultCard.querySelectorAll(
+                 'details[data-nsg-capability-id]'
+             )
+         ).find(item => item.dataset.nsgCapabilityId === targetId);
+     
+         if (!target) return;
+     
+         const capabilitiesButton = resultCard.querySelector(
+             'button[data-nsg-view="capabilities"]'
+         );
+     
+         if (!capabilitiesButton) return;
+     
+         // Reuse the existing panel-switching logic.
+         capabilitiesButton.click();
+     
+         // Expand the selected capability.
+         target.open = true;
+     
+         // Bring it into view.
+         target.scrollIntoView({
+             behavior: 'smooth',
+             block: 'nearest'
+         });
+     
+         return;
+     }
     const button = event.target.closest('button[data-nsg-view]');
     if (!button || !resultCard.contains(button)) return;
 
