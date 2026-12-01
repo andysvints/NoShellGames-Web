@@ -285,6 +285,46 @@ resultCard.addEventListener('click', (event) => {
      
          return;
      }
+     // Navigate from a capability to its related finding.
+     const findingLink = event.target.closest(
+         'a[data-nsg-finding-target]'
+     );
+     
+     if (findingLink && resultCard.contains(findingLink)) {
+         event.preventDefault();
+     
+         const targetId = findingLink.dataset.nsgFindingTarget;
+     
+         // Find the exact finding by its ID.
+         const target = Array.from(
+             resultCard.querySelectorAll(
+                 'details[data-nsg-finding-id]'
+             )
+         ).find(item => item.dataset.nsgFindingId === targetId);
+     
+         if (!target) return;
+     
+         // Locate the Findings metric button.
+         const findingsButton = resultCard.querySelector(
+             'button[data-nsg-view="findings"]'
+         );
+     
+         if (!findingsButton) return;
+     
+         // Reuse existing panel-switching logic.
+         findingsButton.click();
+     
+         // Expand the matching finding.
+         target.open = true;
+     
+         // Scroll to the selected finding.
+         target.scrollIntoView({
+             behavior: 'smooth',
+             block: 'nearest'
+         });
+     
+         return;
+     }
     const button = event.target.closest('button[data-nsg-view]');
     if (!button || !resultCard.contains(button)) return;
 
