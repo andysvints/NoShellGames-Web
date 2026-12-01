@@ -209,6 +209,44 @@ document.getElementById("search-form").addEventListener("submit", async function
 });
 const resultCard = document.getElementById('resultCard');
 resultCard.addEventListener('click', (event) => {
+        // Navigate from a finding to its related behavior.
+    const behaviorLink = event.target.closest(
+        'a[data-nsg-behavior-target]'
+    );
+
+    if (behaviorLink && resultCard.contains(behaviorLink)) {
+        event.preventDefault();
+
+        const targetId = behaviorLink.dataset.nsgBehaviorTarget;
+
+        const target = Array.from(
+            resultCard.querySelectorAll(
+                'details[data-nsg-behavior-id]'
+            )
+        ).find(item => item.dataset.nsgBehaviorId === targetId);
+
+        if (!target) return;
+
+        const behaviorsButton = resultCard.querySelector(
+            'button[data-nsg-view="behaviors"]'
+        );
+
+        if (!behaviorsButton) return;
+
+        // Reuse the existing panel-switching logic.
+        behaviorsButton.click();
+
+        // Expand the specific behavior.
+        target.open = true;
+
+        // Bring the expanded behavior into view.
+        target.scrollIntoView({
+            behavior: 'smooth',
+            block: 'nearest'
+        });
+
+        return;
+    }
     const button = event.target.closest('button[data-nsg-view]');
     if (!button || !resultCard.contains(button)) return;
 
