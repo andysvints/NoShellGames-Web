@@ -113,6 +113,20 @@ function Invoke-ScriptAnalysis
         $e = $item.evidence
         $source = & $h $e.source.capability
         $sink = & $h $e.sink.capability
+        $sourceId = & $h $e.source.capabilityId
+        $sinkId = & $h $e.sink.capabilityId
+        
+        $sourceDisplay = if ($sourceId) {
+            "<a href='#nsg-panel-capabilities' data-nsg-capability-target='$sourceId'>$source</a>"
+        } else {
+            $source
+        }
+        
+        $sinkDisplay = if ($sinkId) {
+            "<a href='#nsg-panel-capabilities' data-nsg-capability-target='$sinkId'>$sink</a>"
+        } else {
+            $sink
+        }
         $nodes = & $h ($e.path.nodes -join ' → ')
         $flows = & $h ($e.path.flowKinds -join ' → ')
         $behaviorCard = @"
