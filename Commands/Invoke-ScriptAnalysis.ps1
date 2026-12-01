@@ -229,6 +229,13 @@ function Invoke-ScriptAnalysis
   <button type="button" class="result-stat nsg-metric" data-nsg-view="behaviors" aria-expanded="false" aria-controls="nsg-panel-behaviors" title="Meaningful relationships between operations, such as remote content flowing into dynamic execution."><strong>$behaviorCount</strong><span>Behaviors ⓘ</span></button>
   <button type="button" class="result-stat nsg-metric" data-nsg-view="capabilities" aria-expanded="false" aria-controls="nsg-panel-capabilities" title="Actions the script can perform; not necessarily security issues."><strong>$capabilityCount</strong><span>Capabilities ⓘ</span></button>
 </div>
+<div class="analysis-status $coverageClass">
+  <strong>Analysis coverage: $coverageLabel</strong>
+  <p>
+    $limitationText · Complete coverage means complete within
+    the supported analysis model, not proof of safety.
+  </p>
+</div>
 <div class="nsg-explorer">
   <section id="nsg-panel-findings" class="nsg-panel" data-nsg-panel="findings">
     <h3>Security findings</h3><p class="result-muted">Why the Engine considered this assessment security-relevant.</p>
