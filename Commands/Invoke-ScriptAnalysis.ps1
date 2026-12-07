@@ -218,6 +218,57 @@ function Invoke-ScriptAnalysis
     } else {
         "$([int]$limitationCount) limitations"
     }
+
+    # Prepare recorded evidence paths for graph visualization.
+    $graphMarkup = ''
+    $graphPaths = [System.Collections.Generic.List[string]]::new()
+    
+    foreach ($finding in @($apiResponse.findings)) {
+        if ($null -eq $finding -or
+            $finding.evidence.kind -ne 'behavior') {
+            continue
+        }
+    
+        $path = $finding.evidence.path
+        if ($null -eq $path -or $null -eq $path.nodes) {
+            continue
+        }
+    
+        $nodes = @(
+            $path.nodes | Where-Object {
+                -not [string]::IsNullOrWhiteSpace([string]$_)
+            }
+        )
+    
+        if ($nodes.Count -lt 2) { continue }
+    
+        $findingId = & $h $finding.id
+        $pathText = & $h ($nodes -join ' → ')
+    
+        $graphPaths.Add(
+            "<p class='nsg-meta'><strong>${findingId}:</strong> $pathText</p>"
+        )
+    }
+
+if ($graphPaths.Count -gt 0) {
+    $pathsHtml = $graphPaths -join "`n"
+    $pathCount = $graphPaths.Count
+
+    $graphMarkup = @"
+<details class="nsg-item" id="nsg-evidence-graph">
+  <summary>
+    <span>
+      <strong>Evidence graph</strong>
+      <small>$pathCount recorded finding path(s)</small>
+    </span>
+  </summary>
+  <div class="nsg-item-body">
+    <p class="result-muted">Recorded evidence paths:</p>
+    $pathsHtml
+  </div>
+</details>
+"@
+}
     
     return @"
 <div class="result-header">
@@ -252,6 +303,7 @@ function Invoke-ScriptAnalysis
     $capabilityNote
   </section>
 </div>
+$graphMarkup
 <p class="info-note">Free checks are limited. Need higher limits, report export or API access?</p>
 <a class="early-access-link" href="https://mailchi.mp/bccc5d23d447/nsg-earlyaccess" target="_blank" rel="noopener noreferrer">Request Early Access</a>
 "@
