@@ -243,11 +243,65 @@ function Invoke-ScriptAnalysis
         if ($nodes.Count -lt 2) { continue }
     
         $findingId = & $h $finding.id
-        $pathText = & $h ($nodes -join ' → ')
-    
-        $graphPaths.Add(
-            "<p class='nsg-meta'><strong>${findingId}:</strong> $pathText</p>"
+
+$sourceOp = [string]$finding.evidence.source.operationId
+$sinkOp   = [string]$finding.evidence.sink.operationId
+
+$flowKinds = @($path.flowKinds)
+
+$segments = [System.Collections.Generic.List[string]]::new()
+
+for ($i = 0; $i -lt $nodes.Count; $i++) {
+
+    $rawNode = [string]$nodes[$i]
+    $nodeId = & $h $rawNode
+
+    # Determine the node's role using recorded evidence.
+    $role = if ($rawNode -eq $sourceOp) {
+        'source'
+    }
+    elseif ($rawNode -eq $sinkOp) {
+        'sink'
+    }
+    elseif ($rawNode -like 'VAR_*') {
+        'variable'
+    }
+    else {
+        'operation'
+    }
+
+    $segments.Add(
+        "<span class='nsg-graph-node nsg-graph-$role' data-nsg-node-id='$nodeId'>$nodeId</span>"
+    )
+
+    # Add the recorded connection between adjacent path nodes.
+    if ($i -lt ($nodes.Count - 1)) {
+
+        $flowKind = if ($i -lt $flowKinds.Count) {
+            & $h $flowKinds[$i]
+        }
+        else {
+            ''
+        }
+
+        $segments.Add(
+            "<span class='nsg-graph-arrow' title='$flowKind'>&rarr;</span>"
         )
+    }
+}
+
+$segmentsHtml = $segments -join "`n"
+
+$graphPaths.Add(@"
+<div class="nsg-graph-path" data-nsg-graph-finding="$findingId">
+    <div class="nsg-graph-label">
+        Finding: <strong>$findingId</strong>
+    </div>
+    <div class="nsg-graph-sequence">
+        $segmentsHtml
+    </div>
+</div>
+"@)
     }
 
 if ($graphPaths.Count -gt 0) {
