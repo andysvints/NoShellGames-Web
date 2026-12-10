@@ -243,6 +243,13 @@ function Invoke-ScriptAnalysis
         if ($nodes.Count -lt 2) { continue }
     
         $findingId = & $h $finding.id
+$findingTitle = & $h $finding.title
+
+if ([string]::IsNullOrWhiteSpace($findingTitle)) {
+    $findingTitle = & $h $finding.finding
+}
+
+$findingSummary = & $h $finding.description
 
 $sourceOp = [string]$finding.evidence.source.operationId
 $sinkOp   = [string]$finding.evidence.sink.operationId
@@ -295,8 +302,10 @@ $segmentsHtml = $segments -join "`n"
 $graphPaths.Add(@"
 <div class="nsg-graph-path" data-nsg-graph-finding="$findingId">
     <div class="nsg-graph-label">
-        Finding: <strong>$findingId</strong>
-    </div>
+    <h4>$findingTitle</h4>
+    <p>$findingSummary</p>
+    <small>Finding $findingId · Recorded evidence path</small>
+</div>
     <div class="nsg-graph-sequence">
         $segmentsHtml
     </div>
