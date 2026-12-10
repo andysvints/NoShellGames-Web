@@ -341,7 +341,42 @@ $segments.Add(
     }
 }
 
+# Simplify the public visualization while preserving the
+# complete evidence path in the original assessment.
+
 $segmentsHtml = $segments -join "`n"
+
+# Collapse only paths with confirmed source/sink endpoints.
+if (
+    $nodes.Count -ge 2 -and
+    $nodes[0] -eq $sourceOp -and
+    $nodes[$nodes.Count - 1] -eq $sinkOp
+) {
+    $displayParts = [System.Collections.Generic.List[string]]::new()
+
+    # Keep the already generated human-readable source node.
+    $displayParts.Add($segments[0])
+
+    # Collapse intermediate nodes into a single visual stage.
+    if ($nodes.Count -gt 2) {
+        $displayParts.Add(
+            "<span class='nsg-graph-arrow' aria-hidden='true'>&rarr;</span>"
+        )
+
+        $displayParts.Add(
+            "<span class='nsg-graph-node nsg-graph-flow'>Value moves through the script</span>"
+        )
+    }
+
+    # Connect to the actual recorded sink.
+    $displayParts.Add(
+        "<span class='nsg-graph-arrow' aria-hidden='true'>&rarr;</span>"
+    )
+
+    $displayParts.Add($segments[$segments.Count - 1])
+
+    $segmentsHtml = $displayParts -join "`n"
+}
 
 $graphPaths.Add(@"
 <div class="nsg-graph-path" data-nsg-graph-finding="$findingId">
