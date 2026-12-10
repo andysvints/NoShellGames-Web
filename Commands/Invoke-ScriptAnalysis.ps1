@@ -277,9 +277,53 @@ for ($i = 0; $i -lt $nodes.Count; $i++) {
         'operation'
     }
 
-    $segments.Add(
-        "<span class='nsg-graph-node nsg-graph-$role' data-nsg-node-id='$nodeId'>$nodeId</span>"
-    )
+    # Create human-readable labels using recorded evidence.
+$sourceCapability = [string]$finding.evidence.source.capability
+$sinkCapability   = [string]$finding.evidence.sink.capability
+
+$nodeLabel = switch ($role) {
+
+    'source' {
+        if (
+            $sourceCapability -match 'base64' -and
+            $sourceCapability -match 'decod'
+        ) {
+            'Decode Base64'
+        }
+        elseif ($sourceCapability -eq 'network.download.memory') {
+            'Download content'
+        }
+        elseif ($sourceCapability -eq 'input.parameter') {
+            'Script input'
+        }
+        else {
+            'Source operation'
+        }
+    }
+
+    'sink' {
+        if ($sinkCapability -eq 'dynamic.execute') {
+            'Dynamic execution'
+        }
+        else {
+            'Destination operation'
+        }
+    }
+
+    'variable' {
+        'Pass value'
+    }
+
+    default {
+        'Intermediate operation'
+    }
+}
+
+$nodeLabel = & $h $nodeLabel
+
+$segments.Add(
+    "<span class='nsg-graph-node nsg-graph-$role'>$nodeLabel</span>"
+)
 
     # Add the recorded connection between adjacent path nodes.
     if ($i -lt ($nodes.Count - 1)) {
