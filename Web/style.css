@@ -724,3 +724,50 @@ body {
     line-height: 1;
     color: #64748b;
 }
+
+/* Evidence graph - finding severity highlighting */
+
+.nsg-graph-path {
+    --nsg-risk-color: #64748b;
+    --nsg-risk-background: #f8fafc;
+    --nsg-risk-border: #cbd5e1;
+}
+
+.nsg-graph-path[data-nsg-graph-severity="low"] {
+    --nsg-risk-color: #15803d;
+    --nsg-risk-background: #f0fdf4;
+    --nsg-risk-border: #86efac;
+}
+
+.nsg-graph-path[data-nsg-graph-severity="medium"] {
+    --nsg-risk-color: #a16207;
+    --nsg-risk-background: #fffbeb;
+    --nsg-risk-border: #fcd34d;
+}
+
+.nsg-graph-path[data-nsg-graph-severity="high"] {
+    --nsg-risk-color: #b91c1c;
+    --nsg-risk-background: #fef2f2;
+    --nsg-risk-border: #fca5a5;
+}
+
+.nsg-graph-path[data-nsg-graph-severity="critical"] {
+    --nsg-risk-color: #881337;
+    --nsg-risk-background: #fff1f2;
+    --nsg-risk-border: #be123c;
+}
+
+/* Highlight the destination associated with the finding */
+
+.nsg-graph-path .nsg-graph-sink {
+    background: var(--nsg-risk-background);
+    border-color: var(--nsg-risk-border);
+}
+
+.nsg-graph-path .nsg-graph-sink::before {
+    color: var(--nsg-risk-color);
+}
+
+.nsg-graph-path .nsg-graph-connector .nsg-graph-arrow {
+    color: var(--nsg-risk-color);
+}
