@@ -302,7 +302,19 @@ function Invoke-ScriptAnalysis
         if ($nodes.Count -lt 2) { continue }
     
         $findingId = & $h $finding.id
-$findingTitle = & $h $finding.title
+        $findingTitle = & $h $finding.title
+
+# Use the severity of the individual finding.
+$graphSeverity = ([string]$finding.severity).ToLowerInvariant()
+
+if ($graphSeverity -notin @(
+    'low',
+    'medium',
+    'high',
+    'critical'
+)) {
+    $graphSeverity = 'unknown'
+}
 
 if ([string]::IsNullOrWhiteSpace($findingTitle)) {
     $findingTitle = & $h $finding.finding
