@@ -401,22 +401,44 @@ if (
     # Keep the already generated human-readable source node.
     $displayParts.Add($segments[0])
 
-    # Collapse intermediate nodes into a single visual stage.
-    if ($nodes.Count -gt 2) {
-        $displayParts.Add(
-            "<span class='nsg-graph-arrow' aria-hidden='true'>&rarr;</span>"
-        )
+    # Derive a readable relationship from the recorded flow.
+$relationshipLabel = 'Flows into'
 
-        $displayParts.Add(
-            "<span class='nsg-graph-node nsg-graph-flow'>Value moves through the script</span>"
-        )
+if (
+    $flowKinds.Count -eq ($nodes.Count - 1)
+) {
+    $lastFlowKind = [string]$flowKinds[-1]
+
+    $relationshipLabel = switch ($lastFlowKind) {
+        'command-argument' {
+            'Supplies input to'
+        }
+        'member-argument' {
+            'Supplies input to'
+        }
+        'scriptblock-input' {
+            'Supplies input to'
+        }
+        'pipeline' {
+            'Passes data to'
+        }
+        'file-resource' {
+            'Linked through a file'
+        }
+        default {
+            'Flows into'
+        }
     }
+}
 
-    # Connect to the actual recorded sink.
-    $displayParts.Add(
-        "<span class='nsg-graph-arrow' aria-hidden='true'>&rarr;</span>"
-    )
+$relationshipLabel = & $h $relationshipLabel
 
+$displayParts.Add(@"
+<span class="nsg-graph-connector">
+    <small class="nsg-graph-relationship">$relationshipLabel</small>
+    <span class="nsg-graph-arrow" aria-hidden="true">&rarr;</span>
+</span>
+"@)
     $displayParts.Add($segments[$segments.Count - 1])
 
     $segmentsHtml = $displayParts -join "`n"
