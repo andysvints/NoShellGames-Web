@@ -457,7 +457,9 @@ $displayParts.Add(@"
 }
 
 $graphPaths.Add(@"
-<div class="nsg-graph-path" data-nsg-graph-finding="$findingId">
+<div class="nsg-graph-path"
+     data-nsg-graph-finding="$findingId"
+     data-nsg-graph-severity="$graphSeverity">
     <div class="nsg-graph-label">
     <h4>$findingTitle</h4>
     <p>$findingSummary</p>
