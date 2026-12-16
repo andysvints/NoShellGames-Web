@@ -463,9 +463,20 @@ $nodeLabel = switch ($role) {
 
 $nodeLabel = & $h $nodeLabel
 
-$segments.Add(
-    "<span class='nsg-graph-node nsg-graph-$role'>$nodeLabel</span>"
-)
+$iconCapability = switch ($role) {
+    'source' { $sourceCapability }
+    'sink'   { $sinkCapability }
+    default  { '' }
+}
+
+$nodeIcon = & $getCapabilityIcon $iconCapability
+
+$segments.Add(@"
+<span class="nsg-graph-node nsg-graph-$role">
+    $nodeIcon
+    <span class="nsg-graph-node-label">$nodeLabel</span>
+</span>
+"@)
 
     # Add the recorded connection between adjacent path nodes.
     if ($i -lt ($nodes.Count - 1)) {
