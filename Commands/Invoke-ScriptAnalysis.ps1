@@ -144,7 +144,7 @@ function Invoke-ScriptAnalysis
   <summary><span><strong>$name</strong><small>$id · Finding $linked</small></span></summary>
   <div class="nsg-item-body">
     <p><strong>Source:</strong> $sourceDisplay</p>
-    <p><strong>Sink:</strong> $sinkDisplay</p>
+    <p><strong>Destination:</strong> $sinkDisplay</p>
     <p class="nsg-meta"><strong>Evidence path:</strong> $nodes</p>
     <p class="nsg-meta"><strong>Flow types:</strong> $flows</p>
   </div>
