@@ -124,11 +124,30 @@ Register-EngineEvent -SourceIdentifier HTTP.Request -Action {
              
         }
         $response.Close()
-    } catch {
-        # If anything goes wrong, write a warning
-        # (this will be written to the console, making it easier for an admin to see what went wrong).
-        Write-Warning "Error processing request: $_"
-    }    
+        } catch {
+        # Log server-side diagnostic information.
+        Write-Warning "Error processing request: $($_.Exception.GetType().FullName) at line $($_.InvocationInfo.ScriptLineNumber)"
+
+        try {
+            # Return a safe error message to the client.
+            $errorMessage = 'An unexpected error occurred while processing your request. Please try again.'
+            $errorBytes = [System.Text.Encoding]::UTF8.GetBytes($errorMessage)
+
+            $response.StatusCode = 500
+            $response.ContentType = 'text/plain; charset=utf-8'
+            $response.ContentLength64 = $errorBytes.Length
+
+            # Send the error response and close the connection response.
+            $response.Close($errorBytes, $true)
+        } catch {
+            # If the response cannot be sent, abort it.
+            try {
+                $response.Abort()
+            } catch {
+                Write-Warning "Unable to finalize HTTP response."
+            }
+        }
+    } 
 }
 
 
