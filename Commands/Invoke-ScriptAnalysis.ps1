@@ -426,12 +426,21 @@ $getCapabilityIcon = {
     foreach ($item in $capabilityItems) {
         $id = & $h $item.id
         $name = & $h (& $getCapabilityLabel ([string]$item.name))
+        $capabilityIcon = & $getCapabilityIcon ([string]$item.name)
         $role = & $h $item.role
         $operationId = & $h $item.operationId
         $linked = & $h $item.findingId
         $capabilityCard = @"
 <details class="nsg-item" data-nsg-capability-id="$id">
-  <summary><span><strong>$name</strong><small>$id · $role</small></span></summary>
+  <summary>
+    <span class="nsg-capability-summary">
+      $capabilityIcon
+      <span class="nsg-capability-summary-text">
+        <strong>$name</strong>
+        <small>$id · $role</small>
+      </span>
+    </span>
+  </summary>
   <div class="nsg-item-body">
     <p>Operation: <code>$operationId</code></p>
     <p>Role in evidence: $role</p>
