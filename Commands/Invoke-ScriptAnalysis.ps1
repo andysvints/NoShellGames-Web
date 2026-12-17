@@ -287,6 +287,7 @@ function Invoke-ScriptAnalysis
         $id = & $h $item.id
         $behaviorDefinition = & $getBehaviorDefinition ([string]$item.name)
         $name = & $h $behaviorDefinition.Title
+        $description = & $h $behaviorDefinition.Description
         $linked = & $h $item.findingId
         $e = $item.evidence
         # Resolve human-readable capability names.
@@ -321,6 +322,7 @@ function Invoke-ScriptAnalysis
 <details class="nsg-item" data-nsg-behavior-id="$id">
   <summary><span><strong>$name</strong><small>$id · Finding $linked</small></span></summary>
   <div class="nsg-item-body">
+    <p>$description</p>
     <p><strong>Source:</strong> $sourceDisplay</p>
     <p><strong>Destination:</strong> $sinkDisplay</p>
     <p class="nsg-meta"><strong>Evidence path:</strong> $nodes</p>
