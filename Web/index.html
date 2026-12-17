@@ -194,6 +194,9 @@ document.getElementById("search-form").addEventListener("submit", async function
             body: `scriptInput=${encodeURIComponent(scriptText)}`
         });
 
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
         const html = await response.text();
         resultCard.innerHTML = html;
         resultCard.classList.remove("hidden");
