@@ -217,7 +217,7 @@ function Invoke-ScriptAnalysis
     $capabilityCards = [System.Collections.Generic.List[string]]::new()
     foreach ($item in $capabilityItems) {
         $id = & $h $item.id
-        $name = & $h $item.name
+        $name = & $h (& $getCapabilityLabel ([string]$item.name))
         $role = & $h $item.role
         $operationId = & $h $item.operationId
         $linked = & $h $item.findingId
@@ -603,7 +603,7 @@ if ($graphPaths.Count -gt 0) {
     
     return @"
 <div class="result-header">
-  <div><p class="result-label">Risk Score</p><h2 id="riskScore" class="risk-score">$score</h2></div>
+  <div><p class="result-label">Risk Score</p><h2 id="riskScore" class="risk-score">$score%</h2></div>
   <div class="risk-badge $risk" id="riskLevel">$risk</div>
 </div>
 <div class="result-stats" aria-label="Assessment categories">
