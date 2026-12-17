@@ -285,7 +285,8 @@ function Invoke-ScriptAnalysis
     }
     foreach ($item in $behaviorItems) {
         $id = & $h $item.id
-        $name = & $h $item.name
+        $behaviorDefinition = & $getBehaviorDefinition ([string]$item.name)
+        $name = & $h $behaviorDefinition.Title
         $linked = & $h $item.findingId
         $e = $item.evidence
         # Resolve human-readable capability names.
