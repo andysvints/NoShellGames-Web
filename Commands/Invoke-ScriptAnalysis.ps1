@@ -390,7 +390,8 @@ $getCapabilityIcon = {
         )
         $sourceId = & $h $e.source.capabilityId
         $sinkId = & $h $e.sink.capabilityId
-        
+        $sourceIcon = & $getCapabilityIcon ([string]$e.source.capability)
+        $sinkIcon = & $getCapabilityIcon ([string]$e.sink.capability)
         $sourceDisplay = if ($sourceId) {
             "<a href='#nsg-panel-capabilities' data-nsg-capability-target='$sourceId'>$source</a>"
         } else {
@@ -409,8 +410,16 @@ $getCapabilityIcon = {
   <summary><span><strong>$name</strong><small>$id · Finding $linked</small></span></summary>
   <div class="nsg-item-body">
     <p>$description</p>
-    <p><strong>Source:</strong> $sourceDisplay</p>
-    <p><strong>Destination:</strong> $sinkDisplay</p>
+    <div class="nsg-behavior-capability">
+      <strong>Source:</strong>
+      $sourceIcon
+      $sourceDisplay
+    </div>
+    <div class="nsg-behavior-capability">
+      <strong>Destination:</strong>
+      $sinkIcon
+      $sinkDisplay
+    </div>
     <p class="nsg-meta"><strong>Evidence path:</strong> $nodes</p>
     <p class="nsg-meta"><strong>Flow types:</strong> $flows</p>
   </div>
