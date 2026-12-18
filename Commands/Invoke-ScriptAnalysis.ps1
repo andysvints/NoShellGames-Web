@@ -453,7 +453,6 @@ $getCapabilityIcon = {
     </span>
   </summary>
   <div class="nsg-item-body">
-    <p>Operation: <code>$operationId</code></p>
     <p>Role in evidence: $role</p>
     <p class="nsg-meta">Referenced by finding: <a href="#nsg-panel-findings" data-nsg-finding-target="$linked">$linked</a></p>
     <p class="result-muted">A capability describes what the script can do; it is not automatically a security finding.</p>
