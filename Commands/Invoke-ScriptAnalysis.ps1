@@ -407,7 +407,7 @@ $getCapabilityIcon = {
         $flows = & $h ($e.path.flowKinds -join ' → ')
         $behaviorCard = @"
 <details class="nsg-item" data-nsg-behavior-id="$id">
-  <summary><span><strong>$name</strong><small>$id · Finding $linked</small></span></summary>
+  <summary><span><strong>$name</strong></span></summary>
   <div class="nsg-item-body">
     <p>$description</p>
     <div class="nsg-behavior-capability">
@@ -448,7 +448,7 @@ $getCapabilityIcon = {
       $capabilityIcon
       <span class="nsg-capability-summary-text">
         <strong>$name</strong>
-        <small>$id · $role</small>
+        <small>$role operation</small>
       </span>
     </span>
   </summary>
