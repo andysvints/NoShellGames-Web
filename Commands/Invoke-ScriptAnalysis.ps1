@@ -420,8 +420,6 @@ $getCapabilityIcon = {
       $sinkIcon
       $sinkDisplay
     </div>
-    <p class="nsg-meta"><strong>Evidence path:</strong> $nodes</p>
-    <p class="nsg-meta"><strong>Flow types:</strong> $flows</p>
   </div>
 </details>
 "@
