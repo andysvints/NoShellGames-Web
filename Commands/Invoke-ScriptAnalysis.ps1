@@ -40,7 +40,14 @@ function Invoke-ScriptAnalysis
         if ($null -eq $finding) { continue }
         $e = $finding.evidence
         if ($null -eq $e -or $e.kind -ne 'behavior') { continue }
-
+        $relatedFindingTitle = [string]$finding.title
+        if ([string]::IsNullOrWhiteSpace($relatedFindingTitle)) {
+            $relatedFindingTitle = [string]$finding.finding
+        }
+        
+        if ([string]::IsNullOrWhiteSpace($relatedFindingTitle)) {
+            $relatedFindingTitle = 'View associated finding'
+        }
         $behaviorId = [string]$e.behaviorId
         if ($behaviorId -and -not $seenBehaviors.ContainsKey($behaviorId)) {
             $seenBehaviors[$behaviorId] = $true
@@ -48,6 +55,7 @@ function Invoke-ScriptAnalysis
                 id = $behaviorId
                 name = [string]$e.behavior
                 findingId = [string]$finding.id
+                findingTitle = $relatedFindingTitle
                 evidence = $e
             })
         }
@@ -64,6 +72,7 @@ function Invoke-ScriptAnalysis
                     role = $role
                     operationId = [string]$c.operationId
                     findingId = [string]$finding.id
+                    findingTitle = $relatedFindingTitle
                 })
             }
         }
@@ -440,7 +449,7 @@ $getCapabilityIcon = {
             default  { [string]$item.role }
         })
         $operationId = & $h $item.operationId
-        $linked = & $h $item.findingId
+        $linkedTitle = & $h $item.findingTitle
         $capabilityCard = @"
 <details class="nsg-item" data-nsg-capability-id="$id">
   <summary>
@@ -453,8 +462,8 @@ $getCapabilityIcon = {
     </span>
   </summary>
   <div class="nsg-item-body">
-    <p>Role in evidence: $role</p>
-    <p class="nsg-meta">Referenced by finding: <a href="#nsg-panel-findings" data-nsg-finding-target="$linked">$linked</a></p>
+    <p><strong>Associated finding:</strong></p>
+    <p><a href="#nsg-panel-findings" data-nsg-finding-target="$linked">$linkedTitle</a></p>
     <p class="result-muted">A capability describes what the script can do; it is not automatically a security finding.</p>
   </div>
 </details>
