@@ -434,7 +434,7 @@ $getCapabilityIcon = {
         $id = & $h $item.id
         $name = & $h (& $getCapabilityLabel ([string]$item.name))
         $capabilityIcon = & $getCapabilityIcon ([string]$item.name)
-        $role = & $h (switch ([string]$item.role) {
+        $role = & $h $(switch ([string]$item.role) {
             'source' { 'Source' }
             'sink'   { 'Destination' }
             default  { [string]$item.role }
