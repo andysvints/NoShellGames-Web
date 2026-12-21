@@ -213,7 +213,13 @@ function Invoke-ScriptAnalysis
         $related = ''
         if ($finding.evidence -and $finding.evidence.behaviorId) {
             $behaviorRef = & $h $finding.evidence.behaviorId
-            $related = "<p class='nsg-meta'>Related behavior: <a href='#nsg-panel-behaviors' data-nsg-behavior-target='$behaviorRef'>$behaviorRef</a></p>"
+        
+            $relatedBehaviorDefinition = & $getBehaviorDefinition `
+                ([string]$finding.evidence.behavior)
+        
+            $relatedBehaviorTitle = & $h $relatedBehaviorDefinition.Title
+        
+            $related = "<p class='nsg-meta'>Related behavior: <a href='#nsg-panel-behaviors' data-nsg-behavior-target='$behaviorRef'>$relatedBehaviorTitle</a></p>"
         }
         $findingCard = @"
 <details class="nsg-item" data-nsg-finding-id="$id">
