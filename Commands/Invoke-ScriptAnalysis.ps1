@@ -77,103 +77,7 @@ function Invoke-ScriptAnalysis
             }
         }
     }
-
-    $findingCards = [System.Collections.Generic.List[string]]::new()
-    foreach ($finding in @($apiResponse.findings)) {
-        if ($null -eq $finding) { continue }
-        $id = & $h $finding.id
-        $title = & $h $finding.title
-        if (-not $title) { $title = & $h $finding.finding }
-        $description = & $h $finding.description
-        $recommendation = & $h $finding.recommendation
-        $category = & $h $finding.category
-        $confidence = & $h $finding.confidence
-        $severity = ([string]$finding.severity).ToLowerInvariant()
-        if ($severity -notin @('low','medium','high','critical','unknown')) { $severity = 'unknown' }
-        $scorePart = @($apiResponse.scoring.components | Where-Object { $_.findingId -eq $finding.id } | Select-Object -First 1)
-        $contribution = if ($scorePart.Count) { & $h $scorePart[0].contribution } else { 'Not specified' }
-        $related = ''
-        if ($finding.evidence -and $finding.evidence.behaviorId) {
-            $behaviorRef = & $h $finding.evidence.behaviorId
-            $related = "<p class='nsg-meta'>Related behavior: <a href='#nsg-panel-behaviors' data-nsg-behavior-target='$behaviorRef'>$behaviorRef</a></p>"
-        }
-        $findingCard = @"
-<details class="nsg-item" data-nsg-finding-id="$id">
-  <summary><span><strong>$title</strong></span><span class="finding-severity $severity">$severity</span></summary>
-  <div class="nsg-item-body">
-    <p>$description</p>
-    <p class="nsg-meta">Confidence: $confidence</p>
-    $related
-    <div class="finding-recommendation"><strong>Recommendation</strong><p>$recommendation</p></div>
-  </div>
-</details>
-"@
-        $findingCards.Add($findingCard)
-    }
-    if ($findingCards.Count -eq 0) {
-        $findingCards.Add('<p class="result-muted">No security findings were reported for this assessment.</p>')
-    }
-
-    $behaviorCards = [System.Collections.Generic.List[string]]::new()
-           # Human-readable presentation labels for capability identifiers.
-    # These labels do not participate in detection or risk scoring.
-    
-    $capabilityLabels = @{
-        'network.download.memory'  = 'Download content into memory'
-        'network.download.file'    = 'Download file'
-        'network.http.send'        = 'Send HTTP data'
-    
-        'dynamic.execute'          = 'Dynamic PowerShell execution'
-        'process.execute'          = 'Execute process'
-        'scriptblock.create'       = 'Create ScriptBlock'
-    
-        'transform.base64.decode'  = 'Decode Base64'
-        'transform.base64.encode'  = 'Encode Base64'
-    
-        'native.memory.allocate'   = 'Allocate native memory'
-        'native.memory.write'      = 'Write to native memory'
-        'native.thread.create'     = 'Create native thread'
-    
-        'input.parameter'          = 'Receive script input'
-        'sensitive.secret.read'    = 'Read sensitive information'
-    
-        'file.read.bytes'          = 'Read raw file bytes'
-        'assembly.load'            = 'Load .NET assembly'
-    
-        'task.action.create'       = 'Create scheduled task action'
-        'task.action.executable'   = 'Define executable task action'
-        'task.schedule.register'   = 'Register scheduled task'
-    
-        'remote.session.create'    = 'Create remote session'
-        'remote.session.invoke'    = 'Execute through remote session'
-        'remote.session.enter'     = 'Enter interactive remote session'
-    }
-
-    # Resolve a capability identifier to a presentation label.
-    
-    $getCapabilityLabel = {
-        param(
-            [string]$Capability,
-            [string]$Fallback = 'Unspecified operation'
-        )
-    
-        if ([string]::IsNullOrWhiteSpace($Capability)) {
-            return $Fallback
-        }
-    
-        if ($capabilityLabels.ContainsKey($Capability)) {
-            return $capabilityLabels[$Capability]
-        }
-    
-        # Preserve semantic information for unfamiliar capabilities.
-        $label = $Capability -replace '[._-]+', ' '
-    
-        return (
-            $label.Substring(0, 1).ToUpperInvariant() +
-            $label.Substring(1)
-        )
-    }
-        # Human-readable behavior presentation definitions.
+    # Human-readable behavior presentation definitions.
     # Based on Engine behaviors.json version 2026.10.9.
     $behaviorDefinitions = @{
         'powershell-remote-session-execution' = @{
@@ -292,6 +196,102 @@ function Invoke-ScriptAnalysis
             Description = 'A dedicated description is not available for this behavior. Refer to the associated finding and evidence.'
         }
     }
+    $findingCards = [System.Collections.Generic.List[string]]::new()
+    foreach ($finding in @($apiResponse.findings)) {
+        if ($null -eq $finding) { continue }
+        $id = & $h $finding.id
+        $title = & $h $finding.title
+        if (-not $title) { $title = & $h $finding.finding }
+        $description = & $h $finding.description
+        $recommendation = & $h $finding.recommendation
+        $category = & $h $finding.category
+        $confidence = & $h $finding.confidence
+        $severity = ([string]$finding.severity).ToLowerInvariant()
+        if ($severity -notin @('low','medium','high','critical','unknown')) { $severity = 'unknown' }
+        $scorePart = @($apiResponse.scoring.components | Where-Object { $_.findingId -eq $finding.id } | Select-Object -First 1)
+        $contribution = if ($scorePart.Count) { & $h $scorePart[0].contribution } else { 'Not specified' }
+        $related = ''
+        if ($finding.evidence -and $finding.evidence.behaviorId) {
+            $behaviorRef = & $h $finding.evidence.behaviorId
+            $related = "<p class='nsg-meta'>Related behavior: <a href='#nsg-panel-behaviors' data-nsg-behavior-target='$behaviorRef'>$behaviorRef</a></p>"
+        }
+        $findingCard = @"
+<details class="nsg-item" data-nsg-finding-id="$id">
+  <summary><span><strong>$title</strong></span><span class="finding-severity $severity">$severity</span></summary>
+  <div class="nsg-item-body">
+    <p>$description</p>
+    <p class="nsg-meta">Confidence: $confidence</p>
+    $related
+    <div class="finding-recommendation"><strong>Recommendation</strong><p>$recommendation</p></div>
+  </div>
+</details>
+"@
+        $findingCards.Add($findingCard)
+    }
+    if ($findingCards.Count -eq 0) {
+        $findingCards.Add('<p class="result-muted">No security findings were reported for this assessment.</p>')
+    }
+
+    $behaviorCards = [System.Collections.Generic.List[string]]::new()
+           # Human-readable presentation labels for capability identifiers.
+    # These labels do not participate in detection or risk scoring.
+    
+    $capabilityLabels = @{
+        'network.download.memory'  = 'Download content into memory'
+        'network.download.file'    = 'Download file'
+        'network.http.send'        = 'Send HTTP data'
+    
+        'dynamic.execute'          = 'Dynamic PowerShell execution'
+        'process.execute'          = 'Execute process'
+        'scriptblock.create'       = 'Create ScriptBlock'
+    
+        'transform.base64.decode'  = 'Decode Base64'
+        'transform.base64.encode'  = 'Encode Base64'
+    
+        'native.memory.allocate'   = 'Allocate native memory'
+        'native.memory.write'      = 'Write to native memory'
+        'native.thread.create'     = 'Create native thread'
+    
+        'input.parameter'          = 'Receive script input'
+        'sensitive.secret.read'    = 'Read sensitive information'
+    
+        'file.read.bytes'          = 'Read raw file bytes'
+        'assembly.load'            = 'Load .NET assembly'
+    
+        'task.action.create'       = 'Create scheduled task action'
+        'task.action.executable'   = 'Define executable task action'
+        'task.schedule.register'   = 'Register scheduled task'
+    
+        'remote.session.create'    = 'Create remote session'
+        'remote.session.invoke'    = 'Execute through remote session'
+        'remote.session.enter'     = 'Enter interactive remote session'
+    }
+
+    # Resolve a capability identifier to a presentation label.
+    
+    $getCapabilityLabel = {
+        param(
+            [string]$Capability,
+            [string]$Fallback = 'Unspecified operation'
+        )
+    
+        if ([string]::IsNullOrWhiteSpace($Capability)) {
+            return $Fallback
+        }
+    
+        if ($capabilityLabels.ContainsKey($Capability)) {
+            return $capabilityLabels[$Capability]
+        }
+    
+        # Preserve semantic information for unfamiliar capabilities.
+        $label = $Capability -replace '[._-]+', ' '
+    
+        return (
+            $label.Substring(0, 1).ToUpperInvariant() +
+            $label.Substring(1)
+        )
+    }
+
 
 # Resolve presentation icons from semantic capability identifiers.
 # Icons do not participate in detection or scoring.
