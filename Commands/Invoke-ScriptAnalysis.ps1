@@ -198,7 +198,6 @@ function Invoke-ScriptAnalysis
             'sink'   { 'Destination' }
             default  { [string]$item.role }
         })
-        $operationId = & $h $item.operationId
         $linkedTitle = & $h $item.findingTitle
         $capabilityCard = @"
 <details class="nsg-item" data-nsg-capability-id="$id">
