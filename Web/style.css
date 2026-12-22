@@ -984,3 +984,34 @@ body {
     min-width: 0;
     overflow-wrap: anywhere;
 }
+
+/* Level 1.4.14 - Standalone capability evidence */
+
+.nsg-graph-path[data-nsg-graph-kind="capability"]
+.nsg-graph-sequence {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px 0 8px;
+    overflow: visible;
+}
+
+.nsg-graph-path .nsg-graph-standalone {
+    width: 100%;
+    min-width: 0;
+    background: var(--nsg-risk-background);
+    border-color: var(--nsg-risk-border);
+    white-space: normal;
+}
+
+.nsg-graph-standalone::before {
+    content: "CAPABILITY";
+    color: var(--nsg-risk-color, #64748b);
+}
+
+.nsg-graph-standalone .nsg-capability-icon {
+    color: var(--nsg-risk-color, #64748b);
+}
+
+.nsg-graph-standalone .nsg-graph-node-label {
+    overflow-wrap: anywhere;
+}
