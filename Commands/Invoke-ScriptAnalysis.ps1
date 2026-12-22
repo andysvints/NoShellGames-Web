@@ -756,7 +756,6 @@ if ($graphPaths.Count -gt 0) {
     </span>
   </summary>
   <div class="nsg-item-body">
-    <p class="result-muted">Recorded evidence paths:</p>
     $pathsHtml
   </div>
 </details>
