@@ -145,3 +145,125 @@ $getCapabilityIcon = {
 </svg>
 "@
 }
+
+    # Human-readable behavior presentation definitions.
+    # Based on Engine behaviors.json version 2026.10.9.
+    $behaviorDefinitions = @{
+        'powershell-remote-session-execution' = @{
+            Title = 'Execute commands through a remote PowerShell session'
+            Description = 'A PowerShell session created for a remote computer is supplied to an Invoke-Command execution operation.'
+        }
+
+        'powershell-interactive-remote-session' = @{
+            Title = 'Enter an interactive remote PowerShell session'
+            Description = 'A PowerShell session identified as targeting a remote computer is supplied to an interactive Enter-PSSession operation.'
+        }
+
+        'remote-content-dynamic-execution' = @{
+            Title = 'Dynamically execute downloaded content'
+            Description = 'Content downloaded into memory from a remote source flows into a dynamic execution operation.'
+        }
+
+        'parameter-controlled-dynamic-execution' = @{
+            Title = 'Dynamically execute parameter-supplied content'
+            Description = 'A value supplied through a PowerShell parameter flows into a dynamic execution operation.'
+        }
+
+        'remote-file-execution' = @{
+            Title = 'Execute a downloaded file'
+            Description = 'A file downloaded from a remote source is linked to an execution operation through the same file resource.'
+        }
+
+        'decoded-content-dynamic-execution' = @{
+            Title = 'Dynamically execute Base64-decoded content'
+            Description = 'Content produced by a Base64 decoding operation flows into dynamic execution.'
+        }
+
+        'remote-content-scriptblock-creation' = @{
+            Title = 'Create a ScriptBlock from downloaded content'
+            Description = 'Content downloaded into memory from a remote source is supplied to a ScriptBlock creation operation.'
+        }
+
+        'native-memory-thread-execution' = @{
+            Title = 'Create a thread using allocated native memory'
+            Description = 'Memory returned by a native allocation operation flows into a native thread creation operation.'
+        }
+
+        'native-memory-write' = @{
+            Title = 'Write to allocated native memory'
+            Description = 'Memory returned by a native allocation operation flows into a native memory-writing operation.'
+        }
+
+        'byte-backed-assembly-load' = @{
+            Title = 'Load a .NET assembly from file bytes'
+            Description = 'Bytes read from a file are supplied to a dynamic .NET assembly-loading operation.'
+        }
+
+        'scheduled-task-action-registration' = @{
+            Title = 'Register a scheduled task action'
+            Description = 'A scheduled task action object is supplied to a scheduled task registration operation.'
+        }
+
+        'scheduled-task-executable-registration' = @{
+            Title = 'Register a scheduled task with an executable action'
+            Description = 'An executable scheduled task action is supplied to a scheduled task registration operation.'
+        }
+
+        'base64-encoded-dynamic-execution' = @{
+            Title = 'Dynamically execute Base64-encoded content'
+            Description = 'Content produced by a Base64 encoding operation flows into dynamic PowerShell execution.'
+        }
+
+        'sensitive-information-network-send' = @{
+            Title = 'Send sensitive information over HTTP'
+            Description = 'Sensitive information obtained by the script flows into outbound HTTP data.'
+        }
+
+        'decoded-content-scriptblock-creation' = @{
+            Title = 'Create a ScriptBlock from Base64-decoded content'
+            Description = 'Content produced by a Base64 decoding operation is supplied to a ScriptBlock creation operation.'
+        }
+    }
+
+
+    # Resolve a behavior identifier into its presentation definition.
+    $getBehaviorDefinition = {
+        param(
+            [string]$Behavior
+        )
+
+        if ([string]::IsNullOrWhiteSpace($Behavior)) {
+            return @{
+                Title = 'Unidentified behavior'
+                Description = 'No behavior identifier was supplied in the assessment evidence.'
+            }
+        }
+
+        # Normalize semantic identifiers and Engine display names.
+        $key = $Behavior.Trim().ToLowerInvariant()
+        $key = $key -replace '[\s._-]+', '-'
+
+        # Handle the Engine name that differs from its definition ID.
+        if ($key -eq 'interactive-powershell-remote-session') {
+            $key = 'powershell-interactive-remote-session'
+        }
+
+        if ($behaviorDefinitions.ContainsKey($key)) {
+            return $behaviorDefinitions[$key]
+        }
+
+        # Preserve unfamiliar behavior names without inventing semantics.
+        $label = $Behavior.Trim() -replace '[._-]+', ' '
+
+        if ([string]::IsNullOrWhiteSpace($label)) {
+            $label = 'Unidentified behavior'
+        }
+
+        $label = $label.Substring(0, 1).ToUpperInvariant() +
+                 $label.Substring(1)
+
+        return @{
+            Title = $label
+            Description = 'A dedicated description is not available for this behavior. Refer to the associated finding and evidence.'
+        }
+    }
