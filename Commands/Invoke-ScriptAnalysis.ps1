@@ -164,8 +164,6 @@ function Invoke-ScriptAnalysis
         } else {
             $sink
         }
-        $nodes = & $h ($e.path.nodes -join ' → ')
-        $flows = & $h ($e.path.flowKinds -join ' → ')
         $behaviorCard = @"
 <details class="nsg-item" data-nsg-behavior-id="$id">
   <summary><span><strong>$name</strong></span></summary>
