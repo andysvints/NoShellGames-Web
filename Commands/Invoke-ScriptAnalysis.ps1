@@ -152,7 +152,19 @@ function Invoke-ScriptAnalysis
             $relatedBehaviorTitle = & $h $relatedBehaviorDefinition.Title
         
             $related = "<p class='nsg-meta'>Related behavior: <a href='#nsg-panel-behaviors' data-nsg-behavior-target='$behaviorRef'>$relatedBehaviorTitle</a></p>"
+        }elseif ($finding.evidence -and
+                $finding.evidence.kind -eq 'capability' -and
+                $finding.evidence.capabilityId) {
+        
+            $capabilityRef = & $h $finding.evidence.capabilityId
+        
+            $relatedCapabilityTitle = & $h (
+                & $getCapabilityLabel ([string]$finding.evidence.capability)
+            )
+        
+            $related = "<p class='nsg-meta'>Related capability: <a href='#nsg-panel-capabilities' data-nsg-capability-target='$capabilityRef'>$relatedCapabilityTitle</a></p>"
         }
+        
         $findingCard = @"
 <details class="nsg-item" data-nsg-finding-id="$id">
   <summary><span><strong>$title</strong></span><span class="finding-severity $severity">$severity</span></summary>
