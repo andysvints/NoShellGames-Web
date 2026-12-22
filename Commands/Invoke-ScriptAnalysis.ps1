@@ -742,13 +742,17 @@ $graphPaths.Add(@"
 if ($graphPaths.Count -gt 0) {
     $pathsHtml = $graphPaths -join "`n"
     $pathCount = $graphPaths.Count
-
+    $pathLabel = if ($pathCount -eq 1) {
+        'recorded evidence path'
+    } else {
+        'recorded evidence paths'
+    }
     $graphMarkup = @"
 <details class="nsg-item" id="nsg-evidence-graph">
   <summary>
     <span>
       <strong>Evidence graph</strong>
-      <small>$pathCount recorded finding path(s)</small>
+      <small>$pathCount $pathLabel</small>
     </span>
   </summary>
   <div class="nsg-item-body">
