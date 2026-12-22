@@ -238,6 +238,7 @@ function Invoke-ScriptAnalysis
         $role = & $h $(switch ([string]$item.role) {
             'source' { 'Source' }
             'sink'   { 'Destination' }
+            'standalone' { 'Standalone' }
             default  { [string]$item.role }
         })
         $linkedTitle = & $h $item.findingTitle
