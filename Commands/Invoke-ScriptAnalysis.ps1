@@ -97,12 +97,9 @@ function Invoke-ScriptAnalysis
         if (-not $title) { $title = & $h $finding.finding }
         $description = & $h $finding.description
         $recommendation = & $h $finding.recommendation
-        $category = & $h $finding.category
         $confidence = & $h $finding.confidence
         $severity = ([string]$finding.severity).ToLowerInvariant()
         if ($severity -notin @('low','medium','high','critical','unknown')) { $severity = 'unknown' }
-        $scorePart = @($apiResponse.scoring.components | Where-Object { $_.findingId -eq $finding.id } | Select-Object -First 1)
-        $contribution = if ($scorePart.Count) { & $h $scorePart[0].contribution } else { 'Not specified' }
         $related = ''
         if ($finding.evidence -and $finding.evidence.behaviorId) {
             $behaviorRef = & $h $finding.evidence.behaviorId
