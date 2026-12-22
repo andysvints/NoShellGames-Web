@@ -25,6 +25,16 @@ function Invoke-ScriptAnalysis
 
     # Every assessment-supplied value must be encoded before insertion into HTML.
     $h = { param($value) [System.Net.WebUtility]::HtmlEncode([string]$value) }
+    # Load shared semantic presentation definitions.
+    $presentationCatalogPath = Join-Path `
+        -Path $script:this.ModuleBase `
+        -ChildPath 'Presentation/SemanticCatalog.ps1'
+    
+    if (-not (Test-Path -LiteralPath $presentationCatalogPath -PathType Leaf)) {
+        throw 'Semantic presentation catalog was not found.'
+    }
+    
+    . $presentationCatalogPath
     $risk = ([string]$apiResponse.assessment.risk).ToLowerInvariant()
     if ($risk -notin @('low', 'medium', 'high', 'critical', 'unknown')) { $risk = 'unknown' }
     $score = & $h $apiResponse.scoring.score
