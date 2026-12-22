@@ -731,7 +731,6 @@ $graphPaths.Add(@"
     <div class="nsg-graph-label">
     <h4>$findingTitle</h4>
     <p>$findingSummary</p>
-    <small>Finding $findingId · Recorded evidence path</small>
 </div>
     <div class="nsg-graph-sequence">
         $segmentsHtml
