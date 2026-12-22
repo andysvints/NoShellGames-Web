@@ -525,24 +525,112 @@ $graphPaths.Add(@"
 "@)
     }
 
-if ($graphPaths.Count -gt 0) {
-    $pathsHtml = $graphPaths -join "`n"
-    $pathCount = $graphPaths.Count
-    $pathLabel = if ($pathCount -eq 1) {
-        'recorded evidence path'
-    } else {
-        'recorded evidence paths'
+# Prepare standalone capability-based finding visualizations.
+$standaloneGraphItems = [System.Collections.Generic.List[string]]::new()
+
+foreach ($finding in @($apiResponse.findings)) {
+    if ($null -eq $finding) { continue }
+
+    $e = $finding.evidence
+
+    if ($null -eq $e -or $e.kind -ne 'capability') {
+        continue
     }
+
+    if ([string]::IsNullOrWhiteSpace([string]$e.capabilityId) -or
+        [string]::IsNullOrWhiteSpace([string]$e.capability)) {
+        continue
+    }
+
+    $standaloneFindingId = & $h $finding.id
+
+    $standaloneTitle = & $h $finding.title
+
+    if (-not $standaloneTitle) {
+        $standaloneTitle = & $h $finding.finding
+    }
+
+    if (-not $standaloneTitle) {
+        $standaloneTitle = 'Capability-based finding'
+    }
+
+    $standaloneSummary = & $h $finding.description
+
+    $standaloneSeverity = ([string]$finding.severity).ToLowerInvariant()
+
+    if ($standaloneSeverity -notin @(
+        'low', 'medium', 'high', 'critical', 'unknown'
+    )) {
+        $standaloneSeverity = 'unknown'
+    }
+
+    $standaloneLabel = & $h (
+        & $getCapabilityLabel ([string]$e.capability)
+    )
+
+    $standaloneIcon = & $getCapabilityIcon ([string]$e.capability)
+
+    $standaloneGraphItems.Add(@"
+<div class="nsg-graph-path"
+     data-nsg-graph-kind="capability"
+     data-nsg-graph-finding="$standaloneFindingId"
+     data-nsg-graph-severity="$standaloneSeverity">
+    <div class="nsg-graph-label">
+        <h4>$standaloneTitle</h4>
+        <p>$standaloneSummary</p>
+    </div>
+    <div class="nsg-graph-sequence">
+        <span class="nsg-graph-node nsg-graph-standalone">
+            $standaloneIcon
+            <span class="nsg-graph-node-label">$standaloneLabel</span>
+        </span>
+    </div>
+</div>
+"@)
+}
+
+if ($graphPaths.Count -gt 0 -or $standaloneGraphItems.Count -gt 0) {
+    $pathsHtml = $graphPaths -join "`n"
+    $standaloneHtml = $standaloneGraphItems -join "`n"
+
+    $pathCount = $graphPaths.Count
+    $standaloneCount = $standaloneGraphItems.Count
+
+    $graphSummaryParts = @(
+        if ($pathCount -gt 0) {
+            $pathLabel = if ($pathCount -eq 1) {
+                'recorded evidence path'
+            } else {
+                'recorded evidence paths'
+            }
+
+            "$pathCount $pathLabel"
+        }
+
+        if ($standaloneCount -gt 0) {
+            $standalonePathLabel = if ($standaloneCount -eq 1) {
+                'standalone capability finding'
+            } else {
+                'standalone capability findings'
+            }
+
+            "$standaloneCount $standalonePathLabel"
+        }
+    )
+
+    $graphSummary = $graphSummaryParts -join ' · '
+
     $graphMarkup = @"
 <details class="nsg-item" id="nsg-evidence-graph">
   <summary>
     <span>
       <strong>Evidence graph</strong>
-      <small>$pathCount $pathLabel</small>
+      <small>$graphSummary</small>
     </span>
   </summary>
   <div class="nsg-item-body">
     $pathsHtml
+    $standaloneHtml
   </div>
 </details>
 "@
