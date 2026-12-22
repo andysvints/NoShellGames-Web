@@ -88,6 +88,48 @@ function Invoke-ScriptAnalysis
         }
     }
 
+    # Collect standalone capability evidence not already represented
+    # through behavior-based findings.
+    foreach ($finding in @($apiResponse.findings)) {
+        if ($null -eq $finding) { continue }
+    
+        $e = $finding.evidence
+    
+        if ($null -eq $e -or $e.kind -ne 'capability') {
+            continue
+        }
+    
+        $capabilityId = [string]$e.capabilityId
+    
+        if ([string]::IsNullOrWhiteSpace($capabilityId)) {
+            continue
+        }
+    
+        if ($seenCapabilities.ContainsKey($capabilityId)) {
+            continue
+        }
+    
+        $relatedFindingTitle = [string]$finding.title
+    
+        if ([string]::IsNullOrWhiteSpace($relatedFindingTitle)) {
+            $relatedFindingTitle = [string]$finding.finding
+        }
+    
+        if ([string]::IsNullOrWhiteSpace($relatedFindingTitle)) {
+            $relatedFindingTitle = 'View associated finding'
+        }
+    
+        $seenCapabilities[$capabilityId] = $true
+    
+        $capabilityItems.Add([pscustomobject]@{
+            id = $capabilityId
+            name = [string]$e.capability
+            role = 'standalone'
+            operationId = [string]$e.operationId
+            findingId = [string]$finding.id
+            findingTitle = $relatedFindingTitle
+        })
+    }
 
     $findingCards = [System.Collections.Generic.List[string]]::new()
     foreach ($finding in @($apiResponse.findings)) {
