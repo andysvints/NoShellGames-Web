@@ -189,7 +189,6 @@ function Invoke-ScriptAnalysis
         $behaviorDefinition = & $getBehaviorDefinition ([string]$item.name)
         $name = & $h $behaviorDefinition.Title
         $description = & $h $behaviorDefinition.Description
-        $linked = & $h $item.findingId
         $e = $item.evidence
         # Resolve human-readable capability names.
         $source = & $h (
@@ -253,6 +252,7 @@ function Invoke-ScriptAnalysis
             'standalone' { 'Standalone' }
             default  { [string]$item.role }
         })
+        $linked = & $h $item.findingId
         $linkedTitle = & $h $item.findingTitle
         $capabilityCard = @"
 <details class="nsg-item" data-nsg-capability-id="$id">
