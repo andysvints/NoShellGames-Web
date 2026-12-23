@@ -20,9 +20,9 @@ param(
     }
     
     . $presentationCatalogPath
-    $risk = ([string]$apiResponse.assessment.risk).ToLowerInvariant()
+    $risk = ([string]$Assessment.assessment.risk).ToLowerInvariant()
     if ($risk -notin @('low', 'medium', 'high', 'critical', 'unknown')) { $risk = 'unknown' }
-    $score = & $h $apiResponse.scoring.score
+    $score = & $h $Assessment.scoring.score
 
     # The public assessment includes complete findings, but only the behaviors
     # and capabilities referenced by finding evidence. Do not invent missing items.
@@ -31,7 +31,7 @@ param(
     $seenBehaviors = @{}
     $seenCapabilities = @{}
 
-    foreach ($finding in @($apiResponse.findings)) {
+    foreach ($finding in @($Assessment.findings)) {
         if ($null -eq $finding) { continue }
         $e = $finding.evidence
         if ($null -eq $e -or $e.kind -ne 'behavior') { continue }
@@ -75,7 +75,7 @@ param(
 
     # Collect standalone capability evidence not already represented
     # through behavior-based findings.
-    foreach ($finding in @($apiResponse.findings)) {
+    foreach ($finding in @($Assessment.findings)) {
         if ($null -eq $finding) { continue }
     
         $e = $finding.evidence
@@ -117,7 +117,7 @@ param(
     }
 
     $findingCards = [System.Collections.Generic.List[string]]::new()
-    foreach ($finding in @($apiResponse.findings)) {
+    foreach ($finding in @($Assessment.findings)) {
         if ($null -eq $finding) { continue }
         $id = & $h $finding.id
         $title = & $h $finding.title
@@ -263,9 +263,9 @@ param(
         $capabilityCards.Add('<p class="result-muted">This response contains no individually identifiable capability evidence.</p>')
     }
 
-    $findingCount = [int]$apiResponse.assessment.uniqueFindingCount
-    $behaviorCount = [int]$apiResponse.assessment.behaviorCount
-    $capabilityCount = [int]$apiResponse.assessment.capabilityCount
+    $findingCount = [int]$Assessment.assessment.uniqueFindingCount
+    $behaviorCount = [int]$Assessment.assessment.behaviorCount
+    $capabilityCount = [int]$Assessment.assessment.capabilityCount
     $missingBehaviors = [Math]::Max(0, $behaviorCount - $behaviorItems.Count)
     $missingCapabilities = [Math]::Max(0, $capabilityCount - $capabilityItems.Count)
     $behaviorNote = if ($missingBehaviors) {
@@ -282,7 +282,7 @@ param(
     $capabilityMarkup = $capabilityCards -join "`n"
 
     # Analysis coverage summary
-    $coverageStatus = ([string]$apiResponse.coverage.status).ToLowerInvariant()
+    $coverageStatus = ([string]$Assessment.coverage.status).ToLowerInvariant()
     
     if ($coverageStatus -notin @('complete', 'partial', 'limited')) {
         $coverageStatus = 'unknown'
@@ -302,7 +302,7 @@ param(
         'partial'
     }
     
-    $limitationCount = $apiResponse.coverage.limitationCount
+    $limitationCount = $Assessment.coverage.limitationCount
     
     $limitationText = if ($null -eq $limitationCount) {
         'Limitations not reported'
@@ -322,7 +322,7 @@ param(
     $graphPaths = [System.Collections.Generic.List[string]]::new()
  
     
-    foreach ($finding in @($apiResponse.findings)) {
+    foreach ($finding in @($Assessment.findings)) {
         if ($null -eq $finding -or
             $finding.evidence.kind -ne 'behavior') {
             continue
@@ -525,7 +525,7 @@ $graphPaths.Add(@"
 # Prepare standalone capability-based finding visualizations.
 $standaloneGraphItems = [System.Collections.Generic.List[string]]::new()
 
-foreach ($finding in @($apiResponse.findings)) {
+foreach ($finding in @($Assessment.findings)) {
     if ($null -eq $finding) { continue }
 
     $e = $finding.evidence
