@@ -11,9 +11,7 @@ param(
     # Every assessment-supplied value must be encoded before insertion into HTML.
     $h = { param($value) [System.Net.WebUtility]::HtmlEncode([string]$value) }
     # Load shared semantic presentation definitions.
-    $presentationCatalogPath = Join-Path `
-        -Path $script:this.ModuleBase `
-        -ChildPath 'SemanticCatalog.ps1'
+    $presentationCatalogPath = Join-Path  -Path $PSScriptRoot -ChildPath 'SemanticCatalog.ps1'
     
     if (-not (Test-Path -LiteralPath $presentationCatalogPath -PathType Leaf)) {
         throw 'Semantic presentation catalog was not found.'
