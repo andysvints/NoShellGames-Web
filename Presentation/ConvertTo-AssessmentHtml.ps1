@@ -13,7 +13,7 @@ param(
     # Load shared semantic presentation definitions.
     $presentationCatalogPath = Join-Path `
         -Path $script:this.ModuleBase `
-        -ChildPath 'Presentation/SemanticCatalog.ps1'
+        -ChildPath 'SemanticCatalog.ps1'
     
     if (-not (Test-Path -LiteralPath $presentationCatalogPath -PathType Leaf)) {
         throw 'Semantic presentation catalog was not found.'
