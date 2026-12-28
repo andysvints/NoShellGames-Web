@@ -45,6 +45,25 @@ function Invoke-ResultVisualization {
         throw "Invalid assessment structure: 'findings'."
     }
 
+    # Validate the displayed risk score.
+    $score = $assessment.scoring.score
+    
+    $isNumericScore = (
+        $score -is [int]     -or
+        $score -is [long]    -or
+        $score -is [double]  -or
+        $score -is [single]  -or
+        $score -is [decimal]
+    )
+    
+    if (-not $isNumericScore -or
+        -not [double]::IsFinite([double]$score) -or
+        $score -lt 0 -or
+        $score -gt 100) {
+    
+        throw "Invalid assessment field: 'scoring.score'."
+    }
+
     $rendererPath = Join-Path `
         -Path $script:this.ModuleBase `
         -ChildPath 'Presentation/ConvertTo-AssessmentHtml.ps1'
