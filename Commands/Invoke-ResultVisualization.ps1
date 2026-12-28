@@ -148,6 +148,9 @@ function Invoke-ResultVisualization {
         throw "Invalid assessment field: 'coverage.limitationCount'."
     }
 
+    # Track finding identifiers.
+    $seenFindingIds = @{}
+    
     # Validate individual findings.
     for ($i = 0; $i -lt $assessment.findings.Count; $i++) {
         $finding = $assessment.findings[$i]
