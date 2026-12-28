@@ -63,6 +63,13 @@ function Invoke-ResultVisualization {
         throw "Invalid assessment structure: 'findings'."
     }
 
+    # Enforce maximum findings collection size.
+    $maxFindings = 250
+    
+    if ($assessment.findings.Count -gt $maxFindings) {
+        throw 'Assessment exceeds the maximum allowed number of findings.'
+    }
+
     # Validate both risk score fields.
     foreach ($section in @('scoring', 'assessment')) {
         $score = $assessment.$section.score
