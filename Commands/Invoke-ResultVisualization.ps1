@@ -132,7 +132,27 @@ function Invoke-ResultVisualization {
     if ($assessment.coverage.limitations -isnot [System.Array]) {
         throw "Invalid assessment field: 'coverage.limitations'."
     }
-        
+
+    # Validate individual findings.
+    for ($i = 0; $i -lt $assessment.findings.Count; $i++) {
+        $finding = $assessment.findings[$i]
+        $findingPath = "findings[$i]"
+    
+        # Each finding must be a JSON object.
+        if ($null -eq $finding -or
+            $finding.GetType() -ne [System.Management.Automation.PSCustomObject]) {
+    
+            throw "Invalid assessment structure: '$findingPath'."
+        }
+    
+        # Each finding must have a usable identifier.
+        if ($finding.id -isnot [string] -or
+            [string]::IsNullOrWhiteSpace($finding.id)) {
+    
+            throw "Invalid assessment field: '$findingPath.id'."
+        }
+    }
+    
     $rendererPath = Join-Path `
         -Path $script:this.ModuleBase `
         -ChildPath 'Presentation/ConvertTo-AssessmentHtml.ps1'
