@@ -162,6 +162,24 @@ function Invoke-ResultVisualization {
                 throw "Invalid assessment field: '$findingPath.$field'."
             }
         }
+        
+        # Validate finding severity.
+        $allowedSeverities = @('low', 'medium', 'high', 'critical', 'unknown')
+        
+        if ($finding.severity -isnot [string] -or
+            $finding.severity -notin $allowedSeverities) {
+        
+            throw "Invalid assessment field: '$findingPath.severity'."
+        }
+        
+        # Validate finding confidence.
+        $allowedConfidenceLevels = @('low', 'medium', 'high', 'unknown')
+        
+        if ($finding.confidence -isnot [string] -or
+            $finding.confidence -notin $allowedConfidenceLevels) {
+        
+            throw "Invalid assessment field: '$findingPath.confidence'."
+        }
     }
     
     $rendererPath = Join-Path `
