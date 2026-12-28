@@ -170,6 +170,13 @@ function Invoke-ResultVisualization {
             throw "Invalid assessment field: '$findingPath.id'."
         }
 
+        # Ensure finding identifiers are unique.
+        if ($seenFindingIds.ContainsKey($finding.id)) {
+            throw "Invalid assessment field: '$findingPath.id'."
+        }
+        
+        $seenFindingIds[$finding.id] = $true
+        
         # Validate finding descriptive fields.
         foreach ($field in @('title', 'description', 'recommendation')) {
             $value = $finding.$field
