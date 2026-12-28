@@ -199,6 +199,24 @@ function Invoke-ResultVisualization {
         
             throw "Invalid assessment field: '$evidencePath.kind'."
         }
+
+        # Validate standalone capability evidence.
+        if ($evidence.kind -eq 'capability') {
+            foreach ($field in @(
+                'capabilityId'
+                'capability'
+                'operationId'
+            )) {
+                $value = $evidence.$field
+        
+                if ($value -isnot [string] -or
+                    [string]::IsNullOrWhiteSpace($value)) {
+        
+                    throw "Invalid assessment field: '$evidencePath.$field'."
+                }
+            }
+        }
+        
     }
     
     $rendererPath = Join-Path `
