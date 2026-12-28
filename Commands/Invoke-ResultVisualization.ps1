@@ -153,7 +153,10 @@ function Invoke-ResultVisualization {
 
     # Track capability identities across all findings.
     $seenCapabilityIds = @{}
-    
+
+    # Track behavior identities across all findings.
+    $seenBehaviorIds = @{}
+
     # Validate individual findings.
     for ($i = 0; $i -lt $assessment.findings.Count; $i++) {
         $finding = $assessment.findings[$i]
@@ -369,6 +372,26 @@ function Invoke-ResultVisualization {
             }
             else {
                 $seenCapabilityIds[$capabilityId] = $capability
+            }
+        }
+
+        # Validate behavior identity consistency.
+        if ($evidence.kind -eq 'behavior') {
+            $behaviorId = $evidence.behaviorId
+        
+            if ($seenBehaviorIds.ContainsKey($behaviorId)) {
+                $knownBehavior = $seenBehaviorIds[$behaviorId]
+        
+                if ($knownBehavior.behaviorId -cne $evidence.behaviorId -or
+                    $knownBehavior.behavior -cne $evidence.behavior -or
+                    $knownBehavior.source.capabilityId -cne $evidence.source.capabilityId -or
+                    $knownBehavior.sink.capabilityId -cne $evidence.sink.capabilityId) {
+        
+                    throw "Invalid assessment field: '$evidencePath.behaviorId'."
+                }
+            }
+            else {
+                $seenBehaviorIds[$behaviorId] = $evidence
             }
         }
         
