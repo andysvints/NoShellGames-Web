@@ -106,7 +106,33 @@ function Invoke-ResultVisualization {
             throw "Invalid assessment field: 'assessment.$field'."
         }
     }
+
+    # Validate analysis coverage status.
+    $allowedCoverageStatuses = @('complete', 'partial', 'limited')
+    $coverageStatus = $assessment.coverage.status
     
+    if ($coverageStatus -isnot [string] -or
+        $coverageStatus -notin $allowedCoverageStatuses) {
+    
+        throw "Invalid assessment field: 'coverage.status'."
+    }
+    
+    # Validate the coverage limitation count.
+    $limitationCount = $assessment.coverage.limitationCount
+    
+    if (($limitationCount -isnot [int] -and
+         $limitationCount -isnot [long]) -or
+        $limitationCount -lt 0 -or
+        $limitationCount -gt [int]::MaxValue) {
+    
+        throw "Invalid assessment field: 'coverage.limitationCount'."
+    }
+    
+    # Validate the limitations collection.
+    if ($assessment.coverage.limitations -isnot [System.Array]) {
+        throw "Invalid assessment field: 'coverage.limitations'."
+    }
+        
     $rendererPath = Join-Path `
         -Path $script:this.ModuleBase `
         -ChildPath 'Presentation/ConvertTo-AssessmentHtml.ps1'
