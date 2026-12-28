@@ -215,6 +215,20 @@ function Invoke-ResultVisualization {
                     throw "Invalid assessment field: '$evidencePath.$field'."
                 }
             }
+        } # Validate behavior evidence.
+        elseif ($evidence.kind -eq 'behavior') {
+            foreach ($field in @(
+                'behaviorId'
+                'behavior'
+            )) {
+                $value = $evidence.$field
+        
+                if ($value -isnot [string] -or
+                    [string]::IsNullOrWhiteSpace($value)) {
+        
+                    throw "Invalid assessment field: '$evidencePath.$field'."
+                }
+            }
         }
         
     }
