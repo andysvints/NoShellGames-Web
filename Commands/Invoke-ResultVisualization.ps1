@@ -180,6 +180,25 @@ function Invoke-ResultVisualization {
         
             throw "Invalid assessment field: '$findingPath.confidence'."
         }
+
+        # Validate the finding evidence object.
+        $evidence = $finding.evidence
+        $evidencePath = "$findingPath.evidence"
+        
+        if ($null -eq $evidence -or
+            $evidence.GetType() -ne [System.Management.Automation.PSCustomObject]) {
+        
+            throw "Invalid assessment structure: '$evidencePath'."
+        }
+        
+        # Validate the evidence kind.
+        $allowedEvidenceKinds = @('capability', 'behavior')
+        
+        if ($evidence.kind -isnot [string] -or
+            $evidence.kind -notin $allowedEvidenceKinds) {
+        
+            throw "Invalid assessment field: '$evidencePath.kind'."
+        }
     }
     
     $rendererPath = Join-Path `
