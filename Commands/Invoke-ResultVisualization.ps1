@@ -45,23 +45,50 @@ function Invoke-ResultVisualization {
         throw "Invalid assessment structure: 'findings'."
     }
 
-    # Validate the displayed risk score.
-    $score = $assessment.scoring.score
+    # Validate both risk score fields.
+    foreach ($section in @('scoring', 'assessment')) {
+        $score = $assessment.$section.score
     
-    $isNumericScore = (
-        $score -is [int]     -or
-        $score -is [long]    -or
-        $score -is [double]  -or
-        $score -is [single]  -or
-        $score -is [decimal]
-    )
+        $isNumericScore = (
+            $score -is [int]     -or
+            $score -is [long]    -or
+            $score -is [double]  -or
+            $score -is [single]  -or
+            $score -is [decimal]
+        )
     
-    if (-not $isNumericScore -or
-        -not [double]::IsFinite([double]$score) -or
-        $score -lt 0 -or
-        $score -gt 100) {
+        if (-not $isNumericScore -or
+            -not [double]::IsFinite([double]$score) -or
+            $score -lt 0 -or
+            $score -gt 100) {
     
-        throw "Invalid assessment field: 'scoring.score'."
+            throw "Invalid assessment field: '${section}.score'."
+        }
+    }
+    
+    # Validate score consistency.
+    if ([double]$assessment.assessment.score -ne
+        [double]$assessment.scoring.score) {
+    
+        throw "Invalid assessment field: 'assessment.score'."
+    }
+    
+    # Validate both risk classifications.
+    $allowedRisks = @('low', 'medium', 'high', 'critical', 'unknown')
+    
+    foreach ($section in @('assessment', 'scoring')) {
+        $risk = $assessment.$section.risk
+    
+        if ($risk -isnot [string] -or
+            $risk -notin $allowedRisks) {
+    
+            throw "Invalid assessment field: '${section}.risk'."
+        }
+    }
+    
+    # Validate risk classification consistency.
+    if ($assessment.assessment.risk -ne $assessment.scoring.risk) {
+        throw "Invalid assessment field: 'scoring.risk'."
     }
 
     $rendererPath = Join-Path `
