@@ -91,6 +91,22 @@ function Invoke-ResultVisualization {
         throw "Invalid assessment field: 'scoring.risk'."
     }
 
+    # Validate the displayed assessment counts.
+    foreach ($field in @(
+        'uniqueFindingCount'
+        'behaviorCount'
+        'capabilityCount'
+    )) {
+        $count = $assessment.assessment.$field
+    
+        if (($count -isnot [int] -and $count -isnot [long]) -or
+            $count -lt 0 -or
+            $count -gt [int]::MaxValue) {
+    
+            throw "Invalid assessment field: 'assessment.$field'."
+        }
+    }
+    
     $rendererPath = Join-Path `
         -Path $script:this.ModuleBase `
         -ChildPath 'Presentation/ConvertTo-AssessmentHtml.ps1'
