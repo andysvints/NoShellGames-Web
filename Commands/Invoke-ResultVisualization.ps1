@@ -151,6 +151,17 @@ function Invoke-ResultVisualization {
     
             throw "Invalid assessment field: '$findingPath.id'."
         }
+
+        # Validate finding descriptive fields.
+        foreach ($field in @('title', 'description', 'recommendation')) {
+            $value = $finding.$field
+        
+            if ($value -isnot [string] -or
+                [string]::IsNullOrWhiteSpace($value)) {
+        
+                throw "Invalid assessment field: '$findingPath.$field'."
+            }
+        }
     }
     
     $rendererPath = Join-Path `
