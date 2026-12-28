@@ -257,6 +257,47 @@ function Invoke-ResultVisualization {
                     }
                 }
             }
+
+            # Validate the recorded evidence path.
+            $path = $evidence.path
+            $pathPrefix = "$evidencePath.path"
+            
+            if ($null -eq $path -or
+                $path.GetType() -ne [System.Management.Automation.PSCustomObject]) {
+            
+                throw "Invalid assessment structure: '$pathPrefix'."
+            }
+            
+            # Validate evidence path collections.
+            foreach ($field in @('nodes', 'flowKinds')) {
+                $items = $path.$field
+                $collectionPath = "$pathPrefix.$field"
+            
+                $minimumCount = if ($field -eq 'nodes') {
+                    2
+                }
+                else {
+                    1
+                }
+            
+                if ($items -isnot [System.Array] -or
+                    $items.Count -lt $minimumCount) {
+            
+                    throw "Invalid assessment field: '$collectionPath'."
+                }
+            
+                # Validate individual collection elements.
+                for ($j = 0; $j -lt $items.Count; $j++) {
+                    $value = $items[$j]
+            
+                    if ($value -isnot [string] -or
+                        [string]::IsNullOrWhiteSpace($value)) {
+            
+                        throw "Invalid assessment field: '${collectionPath}[$j]'."
+                    }
+                }
+            }
+            
         }
         
     }
