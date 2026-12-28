@@ -229,6 +229,34 @@ function Invoke-ResultVisualization {
                     throw "Invalid assessment field: '$evidencePath.$field'."
                 }
             }
+        
+            # Validate behavior endpoints.
+            foreach ($role in @('source', 'sink')) {
+                $endpoint = $evidence.$role
+                $endpointPath = "$evidencePath.$role"
+        
+                # Each endpoint must be a JSON object.
+                if ($null -eq $endpoint -or
+                    $endpoint.GetType() -ne [System.Management.Automation.PSCustomObject]) {
+        
+                    throw "Invalid assessment structure: '$endpointPath'."
+                }
+        
+                # Validate endpoint capability and operation identifiers.
+                foreach ($field in @(
+                    'capabilityId'
+                    'capability'
+                    'operationId'
+                )) {
+                    $value = $endpoint.$field
+        
+                    if ($value -isnot [string] -or
+                        [string]::IsNullOrWhiteSpace($value)) {
+        
+                        throw "Invalid assessment field: '$endpointPath.$field'."
+                    }
+                }
+            }
         }
         
     }
