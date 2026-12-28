@@ -29,6 +29,22 @@ function Invoke-ResultVisualization {
         throw 'Unsupported assessment schema version.'
     }
 
+    # Validate required assessment objects.
+    foreach ($section in @('assessment', 'scoring', 'coverage')) {
+        $sectionValue = $assessment.$section
+    
+        if ($null -eq $sectionValue -or
+            $sectionValue.GetType() -ne [System.Management.Automation.PSCustomObject]) {
+    
+            throw "Invalid assessment structure: '$section'."
+        }
+    }
+    
+    # Findings must be an array, including when no findings exist.
+    if ($assessment.findings -isnot [System.Array]) {
+        throw "Invalid assessment structure: 'findings'."
+    }
+
     $rendererPath = Join-Path `
         -Path $script:this.ModuleBase `
         -ChildPath 'Presentation/ConvertTo-AssessmentHtml.ps1'
