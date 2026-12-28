@@ -336,10 +336,24 @@ function Invoke-ResultVisualization {
                     1
                 }
             
+                # Define maximum collection sizes.
+                $maximumCount = if ($field -eq 'nodes') {
+                    128
+                }
+                else {
+                    127
+                }
+            
+                # Validate collection type and minimum size.
                 if ($items -isnot [System.Array] -or
                     $items.Count -lt $minimumCount) {
             
                     throw "Invalid assessment field: '$collectionPath'."
+                }
+            
+                # Enforce maximum collection size.
+                if ($items.Count -gt $maximumCount) {
+                    throw "Assessment evidence path exceeds the maximum allowed size: '$collectionPath'."
                 }
             
                 # Validate individual collection elements.
