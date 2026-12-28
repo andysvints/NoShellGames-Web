@@ -150,6 +150,9 @@ function Invoke-ResultVisualization {
 
     # Track finding identifiers.
     $seenFindingIds = @{}
+
+    # Track capability identities across all findings.
+    $seenCapabilityIds = @{}
     
     # Validate individual findings.
     for ($i = 0; $i -lt $assessment.findings.Count; $i++) {
@@ -328,6 +331,45 @@ function Invoke-ResultVisualization {
                 throw "Invalid assessment field: '$pathPrefix.flowKinds'."
             }
             
+        }
+        # Collect capability references from the current finding.
+        $capabilityReferences = if ($evidence.kind -eq 'capability') {
+            @{
+                Evidence = $evidence
+                Path     = $evidencePath
+            }
+        }
+        else {
+            @{
+                Evidence = $evidence.source
+                Path     = "$evidencePath.source"
+            }
+        
+            @{
+                Evidence = $evidence.sink
+                Path     = "$evidencePath.sink"
+            }
+        }
+        
+        # Validate capability identity consistency.
+        foreach ($reference in $capabilityReferences) {
+            $capability = $reference['Evidence']
+            $capabilityPath = $reference['Path']
+            $capabilityId = $capability.capabilityId
+        
+            if ($seenCapabilityIds.ContainsKey($capabilityId)) {
+                $knownCapability = $seenCapabilityIds[$capabilityId]
+        
+                if ($knownCapability.capabilityId -cne $capability.capabilityId -or
+                    $knownCapability.capability -cne $capability.capability -or
+                    $knownCapability.operationId -cne $capability.operationId) {
+        
+                    throw "Invalid assessment field: '$capabilityPath.capabilityId'."
+                }
+            }
+            else {
+                $seenCapabilityIds[$capabilityId] = $capability
+            }
         }
         
     }
