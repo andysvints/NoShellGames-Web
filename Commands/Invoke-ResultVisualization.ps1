@@ -7,6 +7,24 @@ function Invoke-ResultVisualization {
         [string]$Json
     )
 
+    # Enforce maximum assessment JSON size.
+    $maxJsonBytes = 2MB
+
+    if ([System.Text.Encoding]::UTF8.GetByteCount($Json) -gt $maxJsonBytes) {
+        throw 'Assessment JSON exceeds the maximum allowed size.'
+    }
+
+    try {
+        $assessment = ConvertFrom-Json `
+            -InputObject $Json `
+            -Depth 32 `
+            -NoEnumerate `
+            -ErrorAction Stop
+    }
+    catch {
+        throw 'Invalid assessment JSON.'
+    }
+
     try {
         $assessment = ConvertFrom-Json `
             -InputObject $Json `
