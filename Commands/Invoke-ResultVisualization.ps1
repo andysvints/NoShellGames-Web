@@ -297,6 +297,11 @@ function Invoke-ResultVisualization {
                     }
                 }
             }
+
+            # Validate evidence path connection count.
+            if ($path.flowKinds.Count -ne ($path.nodes.Count - 1)) {
+                throw "Invalid assessment field: '$pathPrefix.flowKinds'."
+            }
             
         }
         
