@@ -93,6 +93,7 @@ function Invoke-ResultVisualization {
 
     # Validate the displayed assessment counts.
     foreach ($field in @(
+        'findingCount'
         'uniqueFindingCount'
         'behaviorCount'
         'capabilityCount'
@@ -105,6 +106,13 @@ function Invoke-ResultVisualization {
     
             throw "Invalid assessment field: 'assessment.$field'."
         }
+    }
+
+    # Validate total and unique finding count consistency.
+    if ($assessment.assessment.findingCount -lt
+        $assessment.assessment.uniqueFindingCount) {
+    
+        throw "Invalid assessment field: 'assessment.findingCount'."
     }
 
     # Validate analysis coverage status.
