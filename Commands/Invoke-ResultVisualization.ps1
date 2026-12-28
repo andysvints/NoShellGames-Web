@@ -217,6 +217,19 @@ function Invoke-ResultVisualization {
         
                 throw "Invalid assessment field: '$findingPath.$field'."
             }
+        
+            # Determine maximum permitted text length.
+            $maximumLength = if ($field -eq 'title') {
+                512
+            }
+            else {
+                8192
+            }
+        
+            # Enforce descriptive text length restrictions.
+            if ($value.Length -gt $maximumLength) {
+                throw "Assessment text field exceeds the maximum allowed length: '$findingPath.$field'."
+            }
         }
         
         # Validate finding severity.
