@@ -18,7 +18,9 @@ function Invoke-ResultVisualization {
         throw 'Invalid assessment JSON.'
     }
 
-    if ($assessment -isnot [pscustomobject]) {
+    if ($null -eq $assessment -or
+        $assessment.GetType() -ne [System.Management.Automation.PSCustomObject]) {
+    
         throw 'The assessment must be a JSON object.'
     }
 
