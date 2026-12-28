@@ -394,6 +394,43 @@ function Invoke-ResultVisualization {
                 $seenBehaviorIds[$behaviorId] = $evidence
             }
         }
+
+        # Validate the finding source reference.
+        $sourceReference = $finding.source
+        $sourcePath = "$findingPath.source"
+        
+        if ($null -eq $sourceReference -or
+            $sourceReference.GetType() -ne [System.Management.Automation.PSCustomObject]) {
+        
+            throw "Invalid assessment structure: '$sourcePath'."
+        }
+        
+        # Validate source kind consistency.
+        if ($sourceReference.kind -isnot [string] -or
+            $sourceReference.kind -ne $evidence.kind) {
+        
+            throw "Invalid assessment field: '$sourcePath.kind'."
+        }
+        
+        # Resolve the expected evidence identifier.
+        $expectedSourceId = if ($evidence.kind -eq 'capability') {
+            $evidence.capabilityId
+        }
+        else {
+            $evidence.behaviorId
+        }
+        
+        # Validate source identifier consistency.
+        if ($sourceReference.id -isnot [string] -or
+            [string]::IsNullOrWhiteSpace($sourceReference.id) -or
+            -not [string]::Equals(
+                $sourceReference.id,
+                $expectedSourceId,
+                [System.StringComparison]::Ordinal
+            )) {
+        
+            throw "Invalid assessment field: '$sourcePath.id'."
+        }
         
     }
     
