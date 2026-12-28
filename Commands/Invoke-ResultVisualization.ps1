@@ -133,6 +133,13 @@ function Invoke-ResultVisualization {
         throw "Invalid assessment field: 'coverage.limitations'."
     }
 
+    # Validate coverage limitation count consistency.
+    if ($assessment.coverage.limitationCount -ne
+        $assessment.coverage.limitations.Count) {
+    
+        throw "Invalid assessment field: 'coverage.limitationCount'."
+    }
+
     # Validate individual findings.
     for ($i = 0; $i -lt $assessment.findings.Count; $i++) {
         $finding = $assessment.findings[$i]
