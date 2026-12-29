@@ -859,6 +859,7 @@ if ($graphPaths.Count -gt 0 -or $standaloneGraphItems.Count -gt 0) {
   <p>
     $limitationText · $coverageMessage
   </p>
+  $coverageDetailsMarkup
 </div>
 <div class="nsg-explorer">
   <section id="nsg-panel-findings" class="nsg-panel" data-nsg-panel="findings">
