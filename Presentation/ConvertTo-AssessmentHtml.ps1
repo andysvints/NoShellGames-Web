@@ -52,8 +52,6 @@ param(
                 name               = [string]$Capability.capability
                 role               = $Role
                 operationId        = [string]$Capability.operationId
-                findingId          = $FindingId
-                findingTitle       = $FindingTitle
                 associatedFindings = [ordered]@{}
             }
 
