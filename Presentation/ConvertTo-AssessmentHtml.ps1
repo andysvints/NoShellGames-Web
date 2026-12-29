@@ -125,9 +125,6 @@ param(
             continue
         }
     
-        if ($seenCapabilities.ContainsKey($capabilityId)) {
-            continue
-        }
     
         $relatedFindingTitle = [string]$finding.title
     
