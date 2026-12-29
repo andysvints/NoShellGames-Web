@@ -260,11 +260,11 @@ function Invoke-ResultVisualization {
             }
         
             # Determine maximum permitted text length.
-            $maximumLength = if ($field -eq 'title') {
+             $maximumLength = if ($field -eq 'title') {
                 512
             }
             else {
-                8192
+                $maximumDescriptiveTextLength
             }
         
             # Enforce descriptive text length restrictions.
