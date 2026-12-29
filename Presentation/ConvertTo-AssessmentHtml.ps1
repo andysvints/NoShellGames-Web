@@ -147,6 +147,40 @@ param(
         
             $related = "<p class='nsg-meta'>Related capability: <a href='#nsg-panel-capabilities' data-nsg-capability-target='$capabilityRef'>$relatedCapabilityTitle</a></p>"
         }
+
+        # Prepare an optional source location for capability findings.
+        $findingLocationMarkup = ''
+
+        if ($finding.evidence.kind -eq 'capability') {
+            $location = $finding.evidence.location
+
+            if ($null -ne $location -and
+                $location.GetType() -eq [System.Management.Automation.PSCustomObject]) {
+
+                $line = $location.line
+                $column = $location.column
+
+                # Only display valid positive line numbers.
+                if (($line -is [int] -or $line -is [long]) -and
+                    $line -ge 1 -and
+                    $line -le [int]::MaxValue) {
+
+                    $locationText = "Line $line"
+
+                    # Column 1 adds little information.
+                    if (($column -is [int] -or $column -is [long]) -and
+                        $column -gt 1 -and
+                        $column -le [int]::MaxValue) {
+
+                        $locationText += ", column $column"
+                    }
+
+                    $locationText = & $h $locationText
+
+                    $findingLocationMarkup = "<small class=""nsg-finding-location"">$locationText</small>"
+                }
+            }
+        }
         
         $findingCard = @"
 <details class="nsg-item" data-nsg-finding-id="$id">
