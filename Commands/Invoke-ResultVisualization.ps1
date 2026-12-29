@@ -399,6 +399,11 @@ function Invoke-ResultVisualization {
             
                         throw "Invalid assessment field: '${collectionPath}[$j]'."
                     }
+                    
+                    # Enforce path element length.
+                    if ($value.Length -gt $maximumItemLength) {
+                        throw "Assessment text field exceeds the maximum allowed length: '${collectionPath}[$j]'."
+                    }
                 }
             }
 
