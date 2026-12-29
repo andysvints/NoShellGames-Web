@@ -136,16 +136,7 @@ param(
             $relatedFindingTitle = 'View associated finding'
         }
     
-        $seenCapabilities[$capabilityId] = $true
-    
-        $capabilityItems.Add([pscustomobject]@{
-            id = $capabilityId
-            name = [string]$e.capability
-            role = 'standalone'
-            operationId = [string]$e.operationId
-            findingId = [string]$finding.id
-            findingTitle = $relatedFindingTitle
-        })
+        & $registerCapability -Capability $e -Role 'standalone' -FindingId $finding.id -FindingTitle $relatedFindingTitle
     }
 
     $findingCards = [System.Collections.Generic.List[string]]::new()
