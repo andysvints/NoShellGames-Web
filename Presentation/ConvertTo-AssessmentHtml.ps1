@@ -424,9 +424,21 @@ param(
         "$([int]$limitationCount) limitations"
     }
 
-
-
-
+    # Explain the implications of the reported analysis coverage.
+    $coverageMessage = switch ($coverageStatus) {
+        'complete' {
+            'Complete coverage means complete within the supported analysis model, not proof of safety.'
+        }
+        'partial' {
+            'Some parts of the script could not be fully analyzed. Review the reported limitations before relying on this assessment.'
+        }
+        'limited' {
+            'Significant portions of the script may be outside the supported analysis model. Additional manual review is recommended.'
+        }
+        default {
+            'Analysis coverage could not be determined. Additional manual review is recommended.'
+        }
+    }
 
     
     # Prepare recorded evidence paths for graph visualization.
