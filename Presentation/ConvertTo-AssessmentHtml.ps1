@@ -657,7 +657,16 @@ if ($graphPaths.Count -gt 0 -or $standaloneGraphItems.Count -gt 0) {
   <div class="risk-badge $risk" id="riskLevel">$risk</div>
 </div>
 <div class="result-stats" aria-label="Assessment categories">
-  <button type="button" class="result-stat nsg-metric is-active" data-nsg-view="findings" aria-expanded="true" aria-controls="nsg-panel-findings" title="Security-relevant conclusions supported by evidence; findings contribute to risk scoring."><strong>$findingCount</strong><span>Findings ⓘ</span></button>
+    <button type="button"
+          class="result-stat nsg-metric is-active"
+          data-nsg-view="findings"
+          aria-expanded="true"
+          aria-controls="nsg-panel-findings"
+          title="$findingMetricTooltip">
+    <strong>$findingCount</strong>
+    <span>$findingMetricLabel ⓘ</span>
+    $findingOccurrenceMarkup
+  </button>
   <button type="button" class="result-stat nsg-metric" data-nsg-view="behaviors" aria-expanded="false" aria-controls="nsg-panel-behaviors" title="Meaningful relationships between operations, such as remote content flowing into dynamic execution."><strong>$behaviorCount</strong><span>Behaviors ⓘ</span></button>
   <button type="button" class="result-stat nsg-metric" data-nsg-view="capabilities" aria-expanded="false" aria-controls="nsg-panel-capabilities" title="Actions the script can perform; not necessarily security issues."><strong>$capabilityCount</strong><span>Capabilities ⓘ</span></button>
 </div>
