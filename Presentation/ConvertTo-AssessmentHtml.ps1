@@ -779,8 +779,7 @@ if ($graphPaths.Count -gt 0 -or $standaloneGraphItems.Count -gt 0) {
 <div class="analysis-status $coverageClass">
   <strong>Analysis coverage: $coverageLabel</strong>
   <p>
-    $limitationText · Complete coverage means complete within
-    the supported analysis model, not proof of safety.
+    $limitationText · $coverageMessage
   </p>
 </div>
 <div class="nsg-explorer">
