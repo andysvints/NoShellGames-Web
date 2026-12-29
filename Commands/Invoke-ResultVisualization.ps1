@@ -173,6 +173,10 @@ function Invoke-ResultVisualization {
         throw "Invalid assessment field: 'coverage.limitationCount'."
     }
 
+    # Define identifier and evidence text length limits.
+    $maximumIdentifierLength = 256
+    $maximumFlowKindLength = 128
+    
     # Track finding identifiers.
     $seenFindingIds = @{}
 
@@ -201,6 +205,11 @@ function Invoke-ResultVisualization {
             throw "Invalid assessment field: '$findingPath.id'."
         }
 
+        # Enforce finding identifier length.
+        if ($finding.id.Length -gt $maximumIdentifierLength) {
+            throw "Assessment text field exceeds the maximum allowed length: '$findingPath.id'."
+        }
+        
         # Ensure finding identifiers are unique.
         if ($seenFindingIds.ContainsKey($finding.id)) {
             throw "Invalid assessment field: '$findingPath.id'."
