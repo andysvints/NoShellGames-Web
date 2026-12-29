@@ -184,7 +184,13 @@ param(
         
         $findingCard = @"
 <details class="nsg-item" data-nsg-finding-id="$id">
-  <summary><span><strong>$title</strong></span><span class="finding-severity $severity">$severity</span></summary>
+    <summary>
+    <span>
+      <strong>$title</strong>
+      $findingLocationMarkup
+    </span>
+    <span class="finding-severity $severity">$severity</span>
+  </summary>
   <div class="nsg-item-body">
     <p>$description</p>
     <p class="nsg-meta">Confidence: $confidence</p>
