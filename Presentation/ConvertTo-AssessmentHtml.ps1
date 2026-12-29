@@ -264,6 +264,26 @@ param(
     $findingCount = [int]$Assessment.assessment.uniqueFindingCount
     $behaviorCount = [int]$Assessment.assessment.behaviorCount
     $capabilityCount = [int]$Assessment.assessment.capabilityCount
+    # Prepare findings summary presentation.
+    $totalFindingCount = [int]$Assessment.assessment.findingCount
+
+    $findingMetricLabel = 'Findings'
+    $findingOccurrenceMarkup = ''
+    $findingMetricTooltip = 'Security-relevant conclusions supported by evidence; findings contribute to risk scoring.'
+
+    # Explain repeated findings when multiple occurrences exist.
+    if ($totalFindingCount -gt $findingCount) {
+        $findingMetricLabel = if ($findingCount -eq 1) {
+            'Unique finding'
+        }
+        else {
+            'Unique findings'
+        }
+
+        $findingOccurrenceMarkup = "<span>$totalFindingCount occurrences</span>"
+
+        $findingMetricTooltip = 'Distinct security findings. Repeated occurrences may be excluded from risk scoring according to the Engine scoring policy.'
+    }
     $missingBehaviors = [Math]::Max(0, $behaviorCount - $behaviorItems.Count)
     $missingCapabilities = [Math]::Max(0, $capabilityCount - $capabilityItems.Count)
     $behaviorNote = if ($missingBehaviors) {
