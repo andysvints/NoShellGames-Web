@@ -341,7 +341,7 @@ function Invoke-ResultVisualization {
                     }
                     # Enforce evidence field length.
                     if ($value.Length -gt $maximumIdentifierLength) {
-                        throw "Assessment text field exceeds the maximum allowed length: '$evidencePath.$field'."
+                        throw "Assessment text field exceeds the maximum allowed length: '$endpointPath.$field'."
                     }
                 }
             }
