@@ -457,6 +457,67 @@ param(
         }
     }
 
+    # Prepare expandable analysis coverage limitation details.
+    $coverageDetailsMarkup = ''
+
+    if ($coverageStatus -in @('partial', 'limited') -and
+        $Assessment.coverage.limitations -is [System.Array]) {
+
+        $limitationItems = [System.Collections.Generic.List[string]]::new()
+
+        foreach ($limitation in $Assessment.coverage.limitations) {
+
+            # Safely ignore malformed records in direct renderer calls.
+            if ($null -eq $limitation -or
+                $limitation.GetType() -ne [System.Management.Automation.PSCustomObject]) {
+                continue
+            }
+
+            if ($limitation.description -isnot [string] -or
+                [string]::IsNullOrWhiteSpace($limitation.description)) {
+                continue
+            }
+
+            # Encode assessment-supplied descriptive text.
+            $limitationDescription = & $h $limitation.description
+
+            # Reuse the shared source location formatter.
+            $limitationLocationMarkup = ''
+
+            $locationText = & $formatSourceLocation `
+                -Location $limitation.location
+
+            if (-not [string]::IsNullOrWhiteSpace($locationText)) {
+
+                $encodedLocation = & $h $locationText
+
+                $limitationLocationMarkup = "<strong class=""nsg-limitation-location"">$encodedLocation</strong>"
+            }
+
+            # Prepare the individual limitation entry.
+            $limitationItems.Add(@"
+        <li class="nsg-limitation-item">
+          $limitationLocationMarkup
+          <p>$limitationDescription</p>
+        </li>
+"@)
+        }
+
+        # Display the expandable section only when details are available.
+        if ($limitationItems.Count -gt 0) {
+
+            $limitationsHtml = $limitationItems -join "`n"
+
+            $coverageDetailsMarkup = @"
+    <details class="nsg-coverage-details" id="nsg-coverage-limitations">
+      <summary>View analysis limitations</summary>
+      <ul class="nsg-limitation-list">
+        $limitationsHtml
+      </ul>
+    </details>
+"@
+        }
+    }
     
     # Prepare recorded evidence paths for graph visualization.
     $graphMarkup = ''
