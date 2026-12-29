@@ -173,6 +173,20 @@ function Invoke-ResultVisualization {
         throw "Invalid assessment field: 'coverage.limitationCount'."
     }
 
+    # Validate individual coverage limitations.
+    for ($i = 0; $i -lt $assessment.coverage.limitations.Count; $i++) {
+
+        $limitation = $assessment.coverage.limitations[$i]
+        $limitationPath = "coverage.limitations[$i]"
+
+        # Each limitation must be a JSON object.
+        if ($null -eq $limitation -or
+            $limitation.GetType() -ne [System.Management.Automation.PSCustomObject]) {
+
+            throw "Invalid assessment structure: '$limitationPath'."
+        }
+    }
+    
     # Define identifier and evidence text length limits.
     $maximumIdentifierLength = 256
     $maximumFlowKindLength = 128
