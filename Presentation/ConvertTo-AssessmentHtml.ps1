@@ -29,6 +29,48 @@ param(
     $seenBehaviors = @{}
     $seenCapabilities = @{}
 
+        # Register a capability once and preserve all associated findings.
+    $registerCapability = {
+        param(
+            $Capability,
+            [string]$Role,
+            [string]$FindingId,
+            [string]$FindingTitle
+        )
+
+        $capabilityId = [string]$Capability.capabilityId
+
+        if ([string]::IsNullOrWhiteSpace($capabilityId)) {
+            return
+        }
+
+        # Create the capability only on its first occurrence.
+        if (-not $seenCapabilities.ContainsKey($capabilityId)) {
+
+            $capabilityItem = [pscustomobject]@{
+                id                 = $capabilityId
+                name               = [string]$Capability.capability
+                role               = $Role
+                operationId        = [string]$Capability.operationId
+                findingId          = $FindingId
+                findingTitle       = $FindingTitle
+                associatedFindings = [ordered]@{}
+            }
+
+            $seenCapabilities[$capabilityId] = $capabilityItem
+            $capabilityItems.Add($capabilityItem)
+        }
+
+        # Preserve each distinct finding association.
+        $existingCapability = $seenCapabilities[$capabilityId]
+
+        if (-not [string]::IsNullOrWhiteSpace($FindingId) -and
+            -not $existingCapability.associatedFindings.Contains($FindingId)) {
+
+            $existingCapability.associatedFindings[$FindingId] = $FindingTitle
+        }
+    }
+    
     foreach ($finding in @($Assessment.findings)) {
         if ($null -eq $finding) { continue }
         $e = $finding.evidence
@@ -53,21 +95,16 @@ param(
             })
         }
 
-        foreach ($role in @('source', 'sink')) {
+       foreach ($role in @('source', 'sink')) {
             $c = $e.$role
+        
             if ($null -eq $c) { continue }
-            $capabilityId = [string]$c.capabilityId
-            if ($capabilityId -and -not $seenCapabilities.ContainsKey($capabilityId)) {
-                $seenCapabilities[$capabilityId] = $true
-                $capabilityItems.Add([pscustomobject]@{
-                    id = $capabilityId
-                    name = [string]$c.capability
-                    role = $role
-                    operationId = [string]$c.operationId
-                    findingId = [string]$finding.id
-                    findingTitle = $relatedFindingTitle
-                })
-            }
+        
+            & $registerCapability `
+                -Capability $c `
+                -Role $role `
+                -FindingId $finding.id `
+                -FindingTitle $relatedFindingTitle
         }
     }
 
