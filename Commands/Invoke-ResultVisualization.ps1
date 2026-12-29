@@ -292,6 +292,11 @@ function Invoke-ResultVisualization {
         
                     throw "Invalid assessment field: '$evidencePath.$field'."
                 }
+
+                # Enforce evidence field length.
+                if ($value.Length -gt $maximumIdentifierLength) {
+                    throw "Assessment text field exceeds the maximum allowed length: '$evidencePath.$field'."
+                }
             }
         } # Validate behavior evidence.
         elseif ($evidence.kind -eq 'behavior') {
