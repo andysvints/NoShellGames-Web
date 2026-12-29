@@ -389,7 +389,15 @@ function Invoke-ResultVisualization {
                 if ($items.Count -gt $maximumCount) {
                     throw "Assessment evidence path exceeds the maximum allowed size: '$collectionPath'."
                 }
-            
+
+                # Determine maximum permitted element length.
+                $maximumItemLength = if ($field -eq 'flowKinds') {
+                    $maximumFlowKindLength
+                }
+                else {
+                    $maximumIdentifierLength
+                }
+                
                 # Validate individual collection elements.
                 for ($j = 0; $j -lt $items.Count; $j++) {
                     $value = $items[$j]
