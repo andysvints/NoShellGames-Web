@@ -166,6 +166,13 @@ function Invoke-ResultVisualization {
         throw "Invalid assessment field: 'coverage.limitations'."
     }
 
+    # Limit the number of coverage limitations processed for visualization.
+    $maximumCoverageLimitations = 250
+
+    if ($assessment.coverage.limitations.Count -gt $maximumCoverageLimitations) {
+        throw 'Assessment exceeds the maximum allowed number of coverage limitations.'
+    }
+    
     # Validate coverage limitation count consistency.
     if ($assessment.coverage.limitationCount -ne
         $assessment.coverage.limitations.Count) {
