@@ -173,6 +173,9 @@ function Invoke-ResultVisualization {
         throw "Invalid assessment field: 'coverage.limitationCount'."
     }
 
+    # Shared length limit for descriptive assessment text.
+    $maximumDescriptiveTextLength = 8192
+
     # Validate individual coverage limitations.
     for ($i = 0; $i -lt $assessment.coverage.limitations.Count; $i++) {
 
@@ -185,6 +188,21 @@ function Invoke-ResultVisualization {
 
             throw "Invalid assessment structure: '$limitationPath'."
         }
+
+        # Validate the limitation description.
+        $description = $limitation.description
+
+        if ($description -isnot [string] -or
+            [string]::IsNullOrWhiteSpace($description)) {
+
+            throw "Invalid assessment field: '$limitationPath.description'."
+        }
+
+        # Enforce the shared descriptive text length limit.
+        if ($description.Length -gt $maximumDescriptiveTextLength) {
+            throw "Assessment text field exceeds the maximum allowed length: '$limitationPath.description'."
+        }
+        
     }
     
     # Define identifier and evidence text length limits.
