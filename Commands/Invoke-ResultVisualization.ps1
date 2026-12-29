@@ -311,6 +311,7 @@ function Invoke-ResultVisualization {
         
                     throw "Invalid assessment field: '$evidencePath.$field'."
                 }
+                
             }
         
             # Validate behavior endpoints.
@@ -338,6 +339,10 @@ function Invoke-ResultVisualization {
         
                         throw "Invalid assessment field: '$endpointPath.$field'."
                     }
+                    # Enforce evidence field length.
+                    if ($value.Length -gt $maximumIdentifierLength) {
+                        throw "Assessment text field exceeds the maximum allowed length: '$evidencePath.$field'."
+                    }
                 }
             }
 
@@ -350,6 +355,8 @@ function Invoke-ResultVisualization {
             
                 throw "Invalid assessment structure: '$pathPrefix'."
             }
+
+            
             
             # Validate evidence path collections.
             foreach ($field in @('nodes', 'flowKinds')) {
