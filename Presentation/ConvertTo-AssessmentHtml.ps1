@@ -300,8 +300,39 @@ param(
             'standalone' { 'Standalone' }
             default  { [string]$item.role }
         })
-        $linked = & $h $item.findingId
-        $linkedTitle = & $h $item.findingTitle
+        # Prepare navigation links for all associated findings.
+        $associatedFindingMarkup = ''
+
+        if ($item.associatedFindings.Count -gt 0) {
+
+            $associationLabel = if ($item.associatedFindings.Count -eq 1) {
+                'Associated finding'
+            }
+            else {
+                'Associated findings'
+            }
+
+            $associationLinks = [System.Collections.Generic.List[string]]::new()
+
+            foreach ($association in $item.associatedFindings.GetEnumerator()) {
+
+                $linked = & $h $association.Key
+                $linkedTitle = & $h $association.Value
+
+                $associationLinks.Add(
+                    '<p><a href="#nsg-panel-findings" data-nsg-finding-target="{0}">{1}</a></p>' -f (
+                        $linked, $linkedTitle
+                    )
+                )
+            }
+
+            $linksHtml = $associationLinks -join "`n"
+
+            $associatedFindingMarkup = @"
+    <p><strong>${associationLabel}:</strong></p>
+    $linksHtml
+"@
+        }
         $capabilityCard = @"
 <details class="nsg-item" data-nsg-capability-id="$id">
   <summary>
@@ -315,7 +346,7 @@ param(
   </summary>
   <div class="nsg-item-body">
     <p><strong>Associated finding:</strong></p>
-    <p><a href="#nsg-panel-findings" data-nsg-finding-target="$linked">$linkedTitle</a></p>
+    $associatedFindingMarkup
     <p class="result-muted">A capability describes what the script can do; it is not automatically a security finding.</p>
   </div>
 </details>
