@@ -22,6 +22,41 @@ param(
     if ($risk -notin @('low', 'medium', 'high', 'critical', 'unknown')) { $risk = 'unknown' }
     $score = & $h $Assessment.scoring.score
 
+    # Format an optional source location as human-readable plain text.
+    $formatSourceLocation = {
+        param($Location)
+
+        # Ignore missing or malformed location objects.
+        if ($null -eq $Location -or
+            $Location.GetType() -ne [System.Management.Automation.PSCustomObject]) {
+
+            return ''
+        }
+
+        $line = $Location.line
+        $column = $Location.column
+
+        # Require a valid positive line number.
+        if (($line -isnot [int] -and $line -isnot [long]) -or
+            $line -lt 1 -or
+            $line -gt [int]::MaxValue) {
+
+            return ''
+        }
+
+        $locationText = "Line $line"
+
+        # Include the column only when it adds useful information.
+        if (($column -is [int] -or $column -is [long]) -and
+            $column -gt 1 -and
+            $column -le [int]::MaxValue) {
+
+            $locationText += ", column $column"
+        }
+
+        return $locationText
+    }
+    
     # The public assessment includes complete findings, but only the behaviors
     # and capabilities referenced by finding evidence. Do not invent missing items.
     $behaviorItems = [System.Collections.Generic.List[object]]::new()
